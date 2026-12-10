@@ -1,0 +1,17 @@
+# Backend
+node_modules/
+.env
+coverage/
+
+# Frontend
+client/node_modules/
+client/dist/
+client/.env
+
+# Logs & OS
+*.log
+.DS_Store
+.vercel
+.env.local
+.env.*.local
+!.env.example
