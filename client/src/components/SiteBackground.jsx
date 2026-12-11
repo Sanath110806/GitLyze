@@ -1,10 +1,6 @@
-import { useState } from 'react';
-import AeroShards from './AeroShards';
-import { FallbackAeroShards } from './FallbackAeroShards';
+import FluxLines from './FluxLines';
 
 export function SiteBackground({ subtle = false }) {
-  const [gpuFailed, setGpuFailed] = useState(false);
-
   return (
     <div
       aria-hidden="true"
@@ -22,41 +18,30 @@ export function SiteBackground({ subtle = false }) {
         }}
       />
 
-      {!gpuFailed ? (
-        <div
-          className={`absolute inset-0 transition-opacity duration-700 ${
-            subtle ? 'opacity-45' : 'opacity-100'
-          }`}
-        >
-          <AeroShards
-            shardColor="#8b8b99"
-            accentColor="#f4f4f5"
-            backgroundColor="transparent"
-            placement="full"
-            material="glass"
-            markers="plus"
-            count={1100}
-            depthOfField={0.75}
-            glow={0.4}
-            grain={0.05}
-            vignette={0.25}
-            mouseInteraction
-            pulseOnClick
-            holdToGather
-            onError={() => setGpuFailed(true)}
-          />
-        </div>
-      ) : (
-        <div className="absolute inset-0">
-          <FallbackAeroShards subtle={subtle} />
-        </div>
-      )}
+      <div className="absolute inset-0">
+        <FluxLines
+          colors={['#e4e4e7', '#a1a1aa', '#ffffff']}
+          speed={0.5}
+          scale={1.6}
+          turbulence={1}
+          fluidity={0.12}
+          rimWidth={0.2}
+          sharpness={2.4}
+          shimmer={1.4}
+          glow={2}
+          lineWidth={1}
+          flowDirection="down"
+          opacity={subtle ? 0.35 : 0.85}
+          mouseInteraction
+          clickSwirl
+        />
+      </div>
 
       {/* Subtle readability scrim */}
       <div
         className={`absolute inset-0 ${
           subtle
-            ? 'bg-gradient-to-b from-[#070709]/60 via-[#070709]/50 to-[#070709]/75'
+            ? 'bg-gradient-to-b from-[#070709]/65 via-[#070709]/55 to-[#070709]/80'
             : 'bg-gradient-to-b from-[#070709]/25 via-transparent to-[#070709]/55'
         }`}
       />
