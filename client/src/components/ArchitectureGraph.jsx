@@ -15,15 +15,15 @@ import '@xyflow/react/dist/style.css';
 import { ArrowDownLeft, ArrowUpRight, Box, Focus, Maximize2, Minimize2, X } from 'lucide-react';
 
 const CATEGORY_STYLES = {
-  Repository: 'border-white/30 bg-white/15 text-white',
-  'Frontend / UI': 'border-white/15 bg-white/[0.06] text-neutral-200',
-  'API / Backend': 'border-white/15 bg-white/[0.06] text-neutral-200',
-  'Data / Models': 'border-white/15 bg-white/[0.06] text-neutral-200',
-  'Core / Services': 'border-white/15 bg-white/[0.06] text-neutral-300',
-  Dependencies: 'border-white/15 bg-white/[0.04] text-neutral-300',
-  Testing: 'border-white/12 bg-white/[0.04] text-neutral-300',
-  'Infra / Config': 'border-white/12 bg-white/[0.04] text-neutral-400',
-  Module: 'border-white/10 bg-white/[0.03] text-neutral-300',
+  Repository: 'border-zinc-400/50 bg-zinc-700/60 text-white',
+  'Frontend / UI': 'border-zinc-600/70 bg-zinc-800/80 text-zinc-200',
+  'API / Backend': 'border-zinc-600/70 bg-zinc-800/80 text-zinc-200',
+  'Data / Models': 'border-zinc-600/70 bg-zinc-800/80 text-zinc-200',
+  'Core / Services': 'border-zinc-600/60 bg-zinc-800/70 text-zinc-200',
+  Dependencies: 'border-zinc-600/60 bg-zinc-800/60 text-zinc-300',
+  Testing: 'border-zinc-700/80 bg-zinc-800/60 text-zinc-300',
+  'Infra / Config': 'border-zinc-700/80 bg-zinc-800/50 text-zinc-300',
+  Module: 'border-zinc-700/70 bg-zinc-800/60 text-zinc-300',
 };
 
 function ArchitectureNode({ data, selected }) {
@@ -33,24 +33,24 @@ function ArchitectureNode({ data, selected }) {
 
   return (
     <div
-      className={`min-w-[175px] max-w-[225px] rounded-lg border bg-[#0a0a0a] px-3 py-2.5 transition-all duration-150 ${
+      className={`min-w-[180px] max-w-[230px] rounded-lg border bg-gradient-to-b from-[#212129] to-[#141419] px-3.5 py-2.5 shadow-[0_6px_20px_rgba(0,0,0,0.45)] transition-all duration-150 ${
         isActive
-          ? 'border-white ring-1 ring-white/30 shadow-[0_0_24px_rgba(255,255,255,0.08)]'
-          : 'border-white/[0.1] hover:border-white/25'
-      } ${isDimmed ? 'opacity-30' : 'opacity-100'}`}
+          ? 'border-white ring-1 ring-white/40 shadow-[0_0_28px_rgba(255,255,255,0.14)]'
+          : 'border-zinc-700/80 hover:border-zinc-500'
+      } ${isDimmed ? 'opacity-40' : 'opacity-100'}`}
     >
-      <Handle type="target" position={Position.Top} className="!bg-neutral-500 !w-1.5 !h-1.5 !border-0" />
+      <Handle type="target" position={Position.Top} className="!bg-zinc-400 !w-2 !h-2 !border-0" />
       <div className="flex items-center justify-between gap-2 mb-1.5">
         <span className={`inline-block rounded border px-1.5 py-0.5 text-[10px] font-mono leading-none ${badgeClass}`}>
           {data.category || 'Module'}
         </span>
         {typeof data.fileCount === 'number' && (
-          <span className="text-[10px] text-neutral-500 font-mono tabular-nums">{data.fileCount}f</span>
+          <span className="text-[10px] text-zinc-400 font-mono tabular-nums">{data.fileCount}f</span>
         )}
       </div>
-      <div className="text-xs font-medium text-neutral-100 truncate font-mono">{data.label}</div>
-      {data.path && <div className="text-[10px] text-neutral-500 truncate mt-0.5 font-mono">{data.path}</div>}
-      <Handle type="source" position={Position.Bottom} className="!bg-white/70 !w-1.5 !h-1.5 !border-0" />
+      <div className="text-xs font-medium text-white truncate font-mono">{data.label}</div>
+      {data.path && <div className="text-[10px] text-zinc-400 truncate mt-0.5 font-mono">{data.path}</div>}
+      <Handle type="source" position={Position.Bottom} className="!bg-zinc-200 !w-2 !h-2 !border-0" />
     </div>
   );
 }
@@ -69,7 +69,6 @@ function ArchitectureGraphInner({ initialNodes = [], initialEdges = [], pattern 
   const [hoveredNodeId, setHoveredNodeId] = useState(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  // Sync if repository is re-analyzed
   useEffect(() => {
     setNodes(initialNodes);
     setEdges(initialEdges);
@@ -134,22 +133,22 @@ function ArchitectureGraphInner({ initialNodes = [], initialEdges = [], pattern 
       return {
         ...edge,
         style: {
-          stroke: isConnected ? '#ffffff' : edge.animated ? '#a3a3a3' : '#2e2e2e',
-          strokeWidth: isConnected ? 2 : 1.25,
-          opacity: isDimmed ? 0.15 : 1,
+          stroke: isConnected ? '#ffffff' : edge.animated ? '#d4d4d8' : '#6b6b78',
+          strokeWidth: isConnected ? 2.25 : edge.animated ? 1.75 : 1.5,
+          opacity: isDimmed ? 0.22 : 1,
           transition: 'opacity 150ms ease, stroke 150ms ease',
         },
         labelStyle: {
-          fill: isConnected ? '#ffffff' : '#737373',
+          fill: isConnected ? '#ffffff' : '#b4b4c0',
           fontSize: 10,
           fontFamily: 'JetBrains Mono, monospace',
-          opacity: isDimmed ? 0.15 : 1,
+          opacity: isDimmed ? 0.22 : 1,
         },
         labelBgStyle: {
-          fill: '#000000',
-          fillOpacity: isDimmed ? 0.2 : 0.85,
+          fill: '#121217',
+          fillOpacity: isDimmed ? 0.25 : 0.9,
         },
-        labelBgPadding: [4, 2],
+        labelBgPadding: [5, 2],
       };
     });
   }, [edges, activeNodeId]);
@@ -215,7 +214,7 @@ function ArchitectureGraphInner({ initialNodes = [], initialEdges = [], pattern 
 
   if (!initialNodes || initialNodes.length === 0) {
     return (
-      <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0a] p-8 text-center text-sm text-neutral-400">
+      <div className="rounded-xl border border-white/[0.1] bg-gradient-to-b from-zinc-900/80 to-zinc-950/90 p-8 text-center text-sm text-zinc-400">
         No architecture graph nodes were generated for this repository.
       </div>
     );
@@ -226,19 +225,19 @@ function ArchitectureGraphInner({ initialNodes = [], initialEdges = [], pattern 
       ref={containerRef}
       className={
         isFullscreen
-          ? 'fixed inset-0 z-50 flex flex-col bg-black'
-          : 'relative rounded-xl border border-white/[0.08] bg-black overflow-hidden'
+          ? 'fixed inset-0 z-50 flex flex-col bg-gradient-to-b from-[#131318] via-[#0d0d11] to-[#08080a]'
+          : 'relative rounded-xl border border-white/[0.12] bg-gradient-to-b from-[#131318] via-[#0d0d11] to-[#08080a] overflow-hidden shadow-[0_12px_40px_rgba(0,0,0,0.5)]'
       }
     >
       {/* Toolbar */}
-      <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#0a0a0a] px-4 py-2.5 shrink-0">
+      <div className="flex items-center justify-between border-b border-white/[0.1] bg-gradient-to-b from-[#1c1c23] to-[#141419] px-4 py-2.5 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex items-center gap-2 text-xs text-neutral-200">
-            <Box className="h-3.5 w-3.5 text-neutral-400 shrink-0" />
+          <div className="flex items-center gap-2 text-xs text-zinc-200">
+            <Box className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
             <span className="font-medium truncate">{pattern || 'Architecture Map'}</span>
           </div>
-          <span className="hidden sm:inline text-neutral-700">·</span>
-          <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono text-neutral-500 tabular-nums">
+          <span className="hidden sm:inline text-zinc-600">·</span>
+          <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono text-zinc-400 tabular-nums">
             <span>{nodes.length} nodes</span>
             <span>·</span>
             <span>{edges.length} edges</span>
@@ -250,7 +249,7 @@ function ArchitectureGraphInner({ initialNodes = [], initialEdges = [], pattern 
             type="button"
             onClick={runFitView}
             title="Fit to screen"
-            className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-black px-2.5 py-1 text-[11px] font-medium text-neutral-300 hover:border-white/20 hover:text-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.12] bg-zinc-900/90 px-2.5 py-1 text-[11px] font-medium text-zinc-300 hover:border-white/25 hover:text-white transition-colors cursor-pointer"
           >
             <Focus className="h-3 w-3" />
             <span className="hidden sm:inline">Fit</span>
@@ -260,7 +259,7 @@ function ArchitectureGraphInner({ initialNodes = [], initialEdges = [], pattern 
             type="button"
             onClick={toggleFullscreen}
             title={isFullscreen ? 'Exit fullscreen (Esc)' : 'Fullscreen'}
-            className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-black px-2.5 py-1 text-[11px] font-medium text-neutral-300 hover:border-white/20 hover:text-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.12] bg-zinc-900/90 px-2.5 py-1 text-[11px] font-medium text-zinc-300 hover:border-white/25 hover:text-white transition-colors cursor-pointer"
           >
             {isFullscreen ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
             <span>{isFullscreen ? 'Exit' : 'Fullscreen'}</span>
@@ -288,33 +287,35 @@ function ArchitectureGraphInner({ initialNodes = [], initialEdges = [], pattern 
           maxZoom={2}
           proOptions={{ hideAttribution: true }}
         >
-          <Background color="#1a1a1a" gap={24} size={1} />
+          <Background color="#33333d" gap={24} size={1.25} />
           <Controls />
           <MiniMap
-            nodeColor={(n) => (n.id === activeNodeId ? '#ffffff' : n.data?.category === 'Repository' ? '#a3a3a3' : '#2e2e2e')}
-            maskColor="rgba(0, 0, 0, 0.78)"
+            nodeColor={(n) =>
+              n.id === activeNodeId ? '#ffffff' : n.data?.category === 'Repository' ? '#d4d4d8' : '#52525e'
+            }
+            maskColor="rgba(10, 10, 14, 0.72)"
           />
         </ReactFlow>
 
         {/* Node Inspector HUD (shows on hover AND click) */}
         {activeNode && (
           <div
-            className={`absolute top-4 right-4 z-20 w-80 sm:w-96 max-w-[calc(100%-2rem)] rounded-xl border border-white/[0.14] bg-[#0a0a0a]/95 backdrop-blur-md p-4 shadow-2xl transition-all ${
+            className={`absolute top-4 right-4 z-20 w-80 sm:w-96 max-w-[calc(100%-2rem)] rounded-xl border border-white/[0.16] bg-gradient-to-b from-[#1b1b22]/95 to-[#111116]/95 backdrop-blur-md p-4 shadow-2xl transition-all ${
               isPinnedView ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="rounded border border-white/[0.12] bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-mono text-neutral-200">
+                  <span className="rounded border border-zinc-600/70 bg-zinc-800/90 px-1.5 py-0.5 text-[10px] font-mono text-zinc-200">
                     {activeNode.data?.category || 'Module'}
                   </span>
                   {typeof activeNode.data?.fileCount === 'number' && (
-                    <span className="text-[10px] font-mono text-neutral-500 tabular-nums">
+                    <span className="text-[10px] font-mono text-zinc-400 tabular-nums">
                       {activeNode.data.fileCount} files
                     </span>
                   )}
-                  <span className="text-[10px] font-mono text-neutral-500">
+                  <span className="text-[10px] font-mono text-zinc-400">
                     {isPinnedView ? 'Selected' : 'Preview'}
                   </span>
                 </div>
@@ -327,7 +328,7 @@ function ArchitectureGraphInner({ initialNodes = [], initialEdges = [], pattern 
                 <button
                   type="button"
                   onClick={() => setSelectedNodeId(null)}
-                  className="rounded-md p-1 text-neutral-500 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer shrink-0"
+                  className="rounded-md p-1 text-zinc-400 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer shrink-0"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -335,22 +336,22 @@ function ArchitectureGraphInner({ initialNodes = [], initialEdges = [], pattern 
             </div>
 
             {activeNode.data?.path && (
-              <div className="mt-2.5 rounded-md border border-white/[0.08] bg-black px-2.5 py-1.5 text-[11px] font-mono text-neutral-300 break-all">
+              <div className="mt-2.5 rounded-md border border-white/[0.1] bg-[#0a0a0e] px-2.5 py-1.5 text-[11px] font-mono text-zinc-200 break-all">
                 {activeNode.data.path}
               </div>
             )}
 
             {activeNode.data?.description && (
-              <p className="mt-2.5 text-xs leading-relaxed text-neutral-400">
+              <p className="mt-2.5 text-xs leading-relaxed text-zinc-300">
                 {activeNode.data.description}
               </p>
             )}
 
             {(activeConnections.incoming.length > 0 || activeConnections.outgoing.length > 0) && (
-              <div className="mt-3 pt-3 border-t border-white/[0.08] space-y-2.5">
+              <div className="mt-3 pt-3 border-t border-white/[0.1] space-y-2.5">
                 {activeConnections.incoming.length > 0 && (
                   <div>
-                    <div className="flex items-center gap-1 text-[10px] font-mono text-neutral-500 mb-1">
+                    <div className="flex items-center gap-1 text-[10px] font-mono text-zinc-400 mb-1">
                       <ArrowDownLeft className="h-3 w-3" />
                       <span>Incoming ({activeConnections.incoming.length})</span>
                     </div>
@@ -360,8 +361,8 @@ function ArchitectureGraphInner({ initialNodes = [], initialEdges = [], pattern 
                           key={conn.id}
                           type="button"
                           onClick={() => isPinnedView && setSelectedNodeId(conn.peerId)}
-                          className={`rounded border border-white/[0.08] bg-black px-1.5 py-0.5 text-[10px] font-mono text-neutral-300 ${
-                            isPinnedView ? 'hover:border-white/25 hover:text-white cursor-pointer' : ''
+                          className={`rounded border border-white/[0.12] bg-[#0c0c10] px-1.5 py-0.5 text-[10px] font-mono text-zinc-200 ${
+                            isPinnedView ? 'hover:border-white/30 hover:text-white cursor-pointer' : ''
                           }`}
                         >
                           {conn.peerLabel}
@@ -373,7 +374,7 @@ function ArchitectureGraphInner({ initialNodes = [], initialEdges = [], pattern 
 
                 {activeConnections.outgoing.length > 0 && (
                   <div>
-                    <div className="flex items-center gap-1 text-[10px] font-mono text-neutral-500 mb-1">
+                    <div className="flex items-center gap-1 text-[10px] font-mono text-zinc-400 mb-1">
                       <ArrowUpRight className="h-3 w-3" />
                       <span>Outgoing ({activeConnections.outgoing.length})</span>
                     </div>
@@ -383,8 +384,8 @@ function ArchitectureGraphInner({ initialNodes = [], initialEdges = [], pattern 
                           key={conn.id}
                           type="button"
                           onClick={() => isPinnedView && setSelectedNodeId(conn.peerId)}
-                          className={`rounded border border-white/[0.08] bg-black px-1.5 py-0.5 text-[10px] font-mono text-neutral-300 ${
-                            isPinnedView ? 'hover:border-white/25 hover:text-white cursor-pointer' : ''
+                          className={`rounded border border-white/[0.12] bg-[#0c0c10] px-1.5 py-0.5 text-[10px] font-mono text-zinc-200 ${
+                            isPinnedView ? 'hover:border-white/30 hover:text-white cursor-pointer' : ''
                           }`}
                         >
                           {conn.peerLabel}

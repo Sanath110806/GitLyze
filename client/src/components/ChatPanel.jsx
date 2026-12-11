@@ -86,22 +86,22 @@ export function ChatPanel({ analysisId, repoLabel, fullHeight = false }) {
 
   return (
     <div
-      className={`flex flex-col rounded-xl border border-white/[0.08] bg-[#0a0a0a] overflow-hidden ${
+      className={`flex flex-col rounded-xl border border-white/[0.1] bg-gradient-to-b from-[#16161b]/90 to-[#0e0e12]/95 overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] ${
         fullHeight ? 'h-[calc(100vh-10.5rem)] min-h-[520px]' : 'h-[580px]'
       }`}
     >
       <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-3">
         <div className="flex items-center gap-2">
-          <Bot className="h-4 w-4 text-neutral-300" />
-          <h3 className="text-sm font-medium text-neutral-100">AI Assistant</h3>
-          <span className="text-xs font-mono text-neutral-500 hidden sm:inline">· {repoLabel}</span>
+          <Bot className="h-4 w-4 text-zinc-300" />
+          <h3 className="text-sm font-medium text-white">AI Assistant</h3>
+          <span className="text-xs font-mono text-zinc-400 hidden sm:inline">· {repoLabel}</span>
         </div>
 
         {messages.length > 0 && (
           <button
             type="button"
             onClick={handleClear}
-            className="flex items-center gap-1 rounded px-2 py-1 text-xs text-neutral-500 hover:bg-white/[0.05] hover:text-neutral-200 transition-colors cursor-pointer"
+            className="flex items-center gap-1 rounded px-2 py-1 text-xs text-zinc-400 hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
           >
             <Trash2 className="h-3.5 w-3.5" />
             <span>Clear</span>
@@ -111,23 +111,23 @@ export function ChatPanel({ analysisId, repoLabel, fullHeight = false }) {
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {loadingHistory ? (
-          <div className="flex items-center justify-center h-full text-xs text-neutral-500 font-mono gap-2">
+          <div className="flex items-center justify-center h-full text-xs text-zinc-400 font-mono gap-2">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
             Loading conversation...
           </div>
         ) : messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center max-w-lg mx-auto space-y-5">
-            <div className="rounded-full border border-white/[0.1] bg-black p-3 text-neutral-200">
+            <div className="rounded-full border border-white/[0.12] bg-gradient-to-b from-zinc-800 to-zinc-950 p-3 text-zinc-200">
               <Bot className="h-5 w-5" />
             </div>
-            <h4 className="text-sm font-medium text-neutral-200">Ask about {repoLabel}</h4>
+            <h4 className="text-sm font-medium text-zinc-200">Ask about {repoLabel}</h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
               {SUGGESTED_QUESTIONS.map((q) => (
                 <button
                   key={q}
                   type="button"
                   onClick={() => sendMessage(q)}
-                  className="rounded-lg border border-white/[0.08] bg-black p-3 text-left text-xs text-neutral-400 hover:border-white/25 hover:text-neutral-100 transition-colors cursor-pointer"
+                  className="rounded-lg border border-white/[0.1] bg-[#0b0b0f] p-3 text-left text-xs text-zinc-300 hover:border-white/25 hover:text-white transition-colors cursor-pointer"
                 >
                   {q}
                 </button>
@@ -141,7 +141,7 @@ export function ChatPanel({ analysisId, repoLabel, fullHeight = false }) {
               className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               {msg.role === 'assistant' && (
-                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/[0.1] bg-black text-neutral-300">
+                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/[0.12] bg-zinc-900 text-zinc-300">
                   <Bot className="h-3.5 w-3.5" />
                 </div>
               )}
@@ -149,12 +149,12 @@ export function ChatPanel({ analysisId, repoLabel, fullHeight = false }) {
               <div
                 className={`max-w-[85%] rounded-lg px-3.5 py-2.5 text-sm leading-relaxed ${
                   msg.role === 'user'
-                    ? 'bg-white/[0.08] border border-white/[0.15] text-white'
-                    : 'bg-black border border-white/[0.08] text-neutral-200'
+                    ? 'bg-gradient-to-b from-white/[0.12] to-white/[0.06] border border-white/[0.18] text-white'
+                    : 'bg-[#0b0b0f] border border-white/[0.1] text-zinc-200'
                 }`}
               >
                 {msg.role === 'assistant' ? (
-                  <div className="prose prose-invert prose-sm max-w-none prose-p:my-1.5 prose-pre:bg-[#0a0a0a] prose-pre:border prose-pre:border-white/[0.08] prose-code:text-neutral-100 prose-code:font-mono prose-code:text-xs">
+                  <div className="prose prose-invert prose-sm max-w-none prose-p:my-1.5 prose-pre:bg-[#141418] prose-pre:border prose-pre:border-white/[0.1] prose-code:text-zinc-100 prose-code:font-mono prose-code:text-xs">
                     <ReactMarkdown>{msg.message}</ReactMarkdown>
                   </div>
                 ) : (
@@ -166,9 +166,9 @@ export function ChatPanel({ analysisId, repoLabel, fullHeight = false }) {
                     {msg.referencedFiles.map((file) => (
                       <span
                         key={file}
-                        className="inline-flex items-center gap-1 rounded bg-[#0a0a0a] border border-white/[0.08] px-1.5 py-0.5 text-[11px] font-mono text-neutral-400"
+                        className="inline-flex items-center gap-1 rounded bg-zinc-900 border border-white/[0.1] px-1.5 py-0.5 text-[11px] font-mono text-zinc-300"
                       >
-                        <FileCode2 className="h-3 w-3 text-neutral-500" />
+                        <FileCode2 className="h-3 w-3 text-zinc-400" />
                         {file}
                       </span>
                     ))}
@@ -177,7 +177,7 @@ export function ChatPanel({ analysisId, repoLabel, fullHeight = false }) {
               </div>
 
               {msg.role === 'user' && (
-                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/[0.1] bg-black text-neutral-400">
+                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/[0.12] bg-zinc-900 text-zinc-400">
                   <User className="h-3.5 w-3.5" />
                 </div>
               )}
@@ -187,10 +187,10 @@ export function ChatPanel({ analysisId, repoLabel, fullHeight = false }) {
 
         {sending && (
           <div className="flex items-center gap-3">
-            <div className="flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.1] bg-black text-neutral-300">
+            <div className="flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.12] bg-zinc-900 text-zinc-300">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             </div>
-            <div className="rounded-lg border border-white/[0.08] bg-black px-3.5 py-2 text-xs text-neutral-400 font-mono">
+            <div className="rounded-lg border border-white/[0.1] bg-[#0b0b0f] px-3.5 py-2 text-xs text-zinc-300 font-mono">
               Inspecting codebase...
             </div>
           </div>
@@ -209,7 +209,7 @@ export function ChatPanel({ analysisId, repoLabel, fullHeight = false }) {
           e.preventDefault();
           sendMessage();
         }}
-        className="border-t border-white/[0.08] bg-black p-3 flex items-center gap-2"
+        className="border-t border-white/[0.08] bg-[#0b0b0f]/90 p-3 flex items-center gap-2"
       >
         <input
           type="text"
@@ -217,12 +217,12 @@ export function ChatPanel({ analysisId, repoLabel, fullHeight = false }) {
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask about entry points, auth, dependencies, or files..."
           disabled={sending}
-          className="flex-1 rounded-md border border-white/[0.08] bg-[#0a0a0a] px-3 py-2 text-sm text-neutral-100 placeholder-neutral-600 focus:border-white/30 focus:outline-none disabled:opacity-60"
+          className="flex-1 rounded-md border border-white/[0.1] bg-[#141418] px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-white/30 focus:outline-none disabled:opacity-60"
         />
         <button
           type="submit"
           disabled={sending || !input.trim()}
-          className="inline-flex items-center gap-1.5 rounded-md bg-white px-3.5 py-2 text-sm font-medium text-black hover:bg-neutral-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-md bg-gradient-to-b from-white to-zinc-200 px-3.5 py-2 text-sm font-medium text-zinc-950 hover:from-white hover:to-white disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
         >
           <Send className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Send</span>

@@ -7,13 +7,56 @@
 
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: #000000;
-    color: #f5f5f5;
+    background-color: #070709;
+    color: #f4f4f5;
   }
 
   code, pre, .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-up {
+  opacity: 0;
+  animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in {
+  opacity: 0;
+  animation: fadeIn 0.6s ease-out forwards;
+}
+
+.hero-word {
+  display: inline-block;
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), color 240ms ease, text-shadow 240ms ease;
+}
+
+.hero-word:hover {
+  transform: translateY(-2px);
+  color: #ffffff;
+  text-shadow: 0 0 24px rgba(255, 255, 255, 0.32);
 }
 
 /* Subtle monochrome scrollbars */
@@ -23,32 +66,32 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #000000;
+  background: #09090b;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #262626;
+  background: #2e2e36;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #404040;
+  background: #4b4b57;
 }
 
-/* React Flow monochrome theme */
+/* React Flow graphite theme */
 .react-flow__controls {
-  background: #0a0a0a !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: linear-gradient(180deg, #18181d 0%, #101014 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: 8px !important;
   overflow: hidden;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65) !important;
 }
 
 .react-flow__controls-button {
-  background: #0a0a0a !important;
+  background: transparent !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-  fill: #a3a3a3 !important;
-  color: #a3a3a3 !important;
+  fill: #a1a1aa !important;
+  color: #a1a1aa !important;
 }
 
 .react-flow__controls-button:last-child {
@@ -56,14 +99,14 @@
 }
 
 .react-flow__controls-button:hover {
-  background: #171717 !important;
+  background: rgba(255, 255, 255, 0.08) !important;
   fill: #ffffff !important;
   color: #ffffff !important;
 }
 
 .react-flow__minimap {
-  background: #0a0a0a !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: #121216 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: 8px !important;
   overflow: hidden;
 }

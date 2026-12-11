@@ -34,33 +34,33 @@ function TreeNode({ node, depth, query }) {
         onClick={() => isDir && setOpen((prev) => !prev)}
         style={{ paddingLeft: `${depth * 14 + 8}px` }}
         className={`flex items-center justify-between rounded-md px-2 py-1 text-xs font-mono transition-colors ${
-          isDir ? 'cursor-pointer hover:bg-white/[0.04] text-neutral-200' : 'text-neutral-400 hover:bg-white/[0.03]'
+          isDir ? 'cursor-pointer hover:bg-white/[0.06] text-zinc-200' : 'text-zinc-400 hover:bg-white/[0.04]'
         }`}
       >
         <div className="flex items-center gap-1.5 min-w-0">
           {isDir ? (
             <>
               {isExpanded ? (
-                <ChevronDown className="h-3.5 w-3.5 text-neutral-500 shrink-0" />
+                <ChevronDown className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
               ) : (
-                <ChevronRight className="h-3.5 w-3.5 text-neutral-500 shrink-0" />
+                <ChevronRight className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
               )}
               {isExpanded ? (
-                <FolderOpen className="h-3.5 w-3.5 text-neutral-200 shrink-0" />
+                <FolderOpen className="h-3.5 w-3.5 text-zinc-200 shrink-0" />
               ) : (
-                <Folder className="h-3.5 w-3.5 text-neutral-400 shrink-0" />
+                <Folder className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
               )}
             </>
           ) : (
             <>
               <span className="w-3.5 shrink-0" />
-              <FileCode2 className="h-3.5 w-3.5 text-neutral-600 shrink-0" />
+              <FileCode2 className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
             </>
           )}
           <span className="truncate">{node.name}</span>
         </div>
         {!isDir && node.size > 0 && (
-          <span className="text-[11px] text-neutral-600 shrink-0 ml-3 tabular-nums">{formatBytes(node.size)}</span>
+          <span className="text-[11px] text-zinc-500 shrink-0 ml-3 tabular-nums">{formatBytes(node.size)}</span>
         )}
       </div>
 
@@ -81,34 +81,34 @@ export function FolderTree({ root, fileCount, directoryCount, truncated }) {
 
   if (!root || !Array.isArray(root.children) || root.children.length === 0) {
     return (
-      <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0a] p-6 text-sm text-neutral-400">
+      <div className="rounded-xl border border-white/[0.1] bg-gradient-to-b from-[#16161b]/90 to-[#0e0e12]/95 p-6 text-sm text-zinc-400">
         No folder hierarchy available for this repository.
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0a] overflow-hidden">
+    <div className="rounded-xl border border-white/[0.1] bg-gradient-to-b from-[#16161b]/90 to-[#0e0e12]/95 overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] px-4 py-3">
-        <div className="flex items-center gap-2.5 text-xs text-neutral-400 font-mono tabular-nums">
+        <div className="flex items-center gap-2.5 text-xs text-zinc-400 font-mono tabular-nums">
           <span>{directoryCount} directories</span>
-          <span className="text-neutral-700">·</span>
+          <span className="text-zinc-600">·</span>
           <span>{fileCount} files</span>
           {truncated && (
-            <span className="rounded border border-white/[0.1] bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-neutral-400">
+            <span className="rounded border border-white/[0.12] bg-white/[0.05] px-1.5 py-0.5 text-[10px] text-zinc-300">
               capped
             </span>
           )}
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-500" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter files..."
-            className="w-full rounded-md border border-white/[0.08] bg-black pl-8 pr-3 py-1.5 text-xs text-neutral-200 placeholder-neutral-600 focus:border-white/30 focus:outline-none"
+            className="w-full rounded-md border border-white/[0.1] bg-[#09090c] pl-8 pr-3 py-1.5 text-xs text-zinc-200 placeholder-zinc-500 focus:border-white/30 focus:outline-none"
           />
         </div>
       </div>
