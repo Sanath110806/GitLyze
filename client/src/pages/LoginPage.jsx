@@ -31,56 +31,53 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] flex flex-col justify-center px-4 py-12">
+    <div className="min-h-screen bg-black flex flex-col justify-center px-4 py-12">
       <div className="mx-auto w-full max-w-sm">
         <Link to="/" className="flex items-center justify-center gap-2 mb-8">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md border border-zinc-800 bg-zinc-900 text-emerald-400">
-            <GitBranch className="h-4 w-4" />
+          <div className="flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.12] bg-[#0a0a0a] text-white">
+            <GitBranch className="h-3.5 w-3.5" />
           </div>
-          <span className="text-lg font-semibold text-zinc-100">
-            Git<span className="text-emerald-400">Lyze</span>
-          </span>
+          <span className="text-base font-semibold tracking-tight text-white">GitLyze</span>
         </Link>
 
-        <div className="rounded-lg border border-zinc-800 bg-[#111114] p-6">
-          <h1 className="text-lg font-semibold text-zinc-100">Sign in to GitLyze</h1>
-          <p className="mt-1 text-xs text-zinc-400">Access your analyzed repositories and AI assistant.</p>
+        <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0a] p-6">
+          <h1 className="text-base font-medium text-white">Sign in</h1>
 
           {error && (
-            <div className="mt-4 rounded-md border border-red-900/60 bg-red-950/30 px-3 py-2 text-xs text-red-300">
+            <div className="mt-4 rounded-md border border-red-500/20 bg-red-950/20 px-3 py-2 text-xs text-red-300">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             <div>
-              <label className="block text-xs font-medium text-zinc-300 mb-1.5">Email</label>
+              <label className="block text-xs font-medium text-neutral-400 mb-1.5">Email</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="alex@example.com"
-                className="w-full rounded-md border border-zinc-800 bg-[#09090b] px-3 py-2 text-sm text-zinc-100 placeholder-zinc-600 focus:border-emerald-500/60 focus:outline-none"
+                className="w-full rounded-md border border-white/[0.1] bg-black px-3 py-2 text-sm text-neutral-100 placeholder-neutral-600 focus:border-white/30 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-300 mb-1.5">Password</label>
+              <label className="block text-xs font-medium text-neutral-400 mb-1.5">Password</label>
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-md border border-zinc-800 bg-[#09090b] px-3 py-2 text-sm text-zinc-100 placeholder-zinc-600 focus:border-emerald-500/60 focus:outline-none"
+                className="w-full rounded-md border border-white/[0.1] bg-black px-3 py-2 text-sm text-neutral-100 placeholder-neutral-600 focus:border-white/30 focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full flex items-center justify-center gap-2 rounded-md bg-emerald-500 px-4 py-2 text-sm font-medium text-zinc-950 hover:bg-emerald-400 disabled:opacity-50 transition-colors cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 rounded-md bg-white px-4 py-2 text-sm font-medium text-black hover:bg-neutral-200 disabled:opacity-50 transition-colors cursor-pointer"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>{submitting ? 'Signing in...' : 'Sign in'}</span>
@@ -88,9 +85,9 @@ export function LoginPage() {
           </form>
         </div>
 
-        <p className="mt-4 text-center text-xs text-zinc-500">
+        <p className="mt-4 text-center text-xs text-neutral-500">
           Don&apos;t have an account?{' '}
-          <Link to="/register" className="text-emerald-400 hover:underline">
+          <Link to="/register" className="text-white hover:underline">
             Register
           </Link>
         </p>

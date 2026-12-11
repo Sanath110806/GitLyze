@@ -3,8 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeft,
+  ArrowRight,
   Bot,
-  CheckCircle2,
+  Check,
   ExternalLink,
   FileCode2,
   FolderTree as FolderTreeIcon,
@@ -14,27 +15,28 @@ import {
   Lightbulb,
   Loader2,
   Maximize2,
+  Minus,
   Package,
   RefreshCw,
   ShieldCheck,
   Star,
   Trash2,
 } from 'lucide-react';
-import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { analysisApi } from '../api/client';
 import { ArchitectureGraph } from '../components/ArchitectureGraph';
 import { ChatPanel } from '../components/ChatPanel';
 import { FolderTree } from '../components/FolderTree';
 import { Navbar } from '../components/Navbar';
 
-const LANG_COLORS = ['#10b981', '#3b82f6', '#06b6d4', '#8b5cf6', '#f59e0b', '#71717a'];
+const LANG_SHADES = ['#ffffff', '#d4d4d4', '#a3a3a3', '#737373', '#525252', '#3a3a3a'];
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: FileCode2 },
   { id: 'architecture', label: 'Architecture', icon: Layers },
-  { id: 'structure', label: 'Files & Tree', icon: FolderTreeIcon },
-  { id: 'quality', label: 'Code Quality', icon: ShieldCheck },
-  { id: 'chat', label: 'AI Assistant', icon: Bot },
+  { id: 'structure', label: 'Files', icon: FolderTreeIcon },
+  { id: 'quality', label: 'Quality', icon: ShieldCheck },
+  { id: 'chat', label: 'Assistant', icon: Bot },
 ];
 
 export function AnalysisPage() {
@@ -111,10 +113,10 @@ export function AnalysisPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#09090b] text-zinc-100">
+      <div className="min-h-screen bg-black text-neutral-100">
         <Navbar />
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-20 flex items-center justify-center gap-3 text-sm font-mono text-zinc-400">
-          <Loader2 className="h-4 w-4 animate-spin text-emerald-400" />
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-24 flex items-center justify-center gap-3 text-xs font-mono text-neutral-500">
+          <Loader2 className="h-4 w-4 animate-spin text-white" />
           Loading repository analysis...
         </div>
       </div>
@@ -123,14 +125,14 @@ export function AnalysisPage() {
 
   if (error && !analysis) {
     return (
-      <div className="min-h-screen bg-[#09090b] text-zinc-100">
+      <div className="min-h-screen bg-black text-neutral-100">
         <Navbar />
         <div className="mx-auto max-w-3xl px-4 sm:px-6 py-16 space-y-4">
-          <Link to="/dashboard" className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-200">
+          <Link to="/dashboard" className="inline-flex items-center gap-1.5 text-xs text-neutral-400 hover:text-white">
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Dashboard
+            Dashboard
           </Link>
-          <div className="rounded-lg border border-red-900/60 bg-red-950/30 p-6 text-sm text-red-300">{error}</div>
+          <div className="rounded-xl border border-red-500/20 bg-red-950/20 p-6 text-sm text-red-300">{error}</div>
         </div>
       </div>
     );
@@ -140,127 +142,140 @@ export function AnalysisPage() {
   const healthScore = analysis.codeHealth?.score ?? 0;
   const metrics = analysis.codeHealth?.metrics || {};
   const languages = (analysis.languages || []).slice(0, 6);
+  const signalItems = [
+    ['README', metrics.hasReadme],
+    ['Tests', metrics.hasTests],
+    ['Linter', metrics.hasLinting],
+    ['CI/CD', metrics.hasCiCd],
+    ['Docker', metrics.hasDocker],
+    ['.env.example', metrics.hasEnvExample],
+  ];
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100">
+    <div className="min-h-screen bg-black text-neutral-100">
       <Navbar />
 
       <main className="mx-auto max-w-7xl px-4 sm:px-6 py-8 space-y-6">
-        {/* Top bar */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-zinc-800 pb-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs text-zinc-500">
-              <Link to="/dashboard" className="inline-flex items-center gap-1 hover:text-zinc-200 transition-colors">
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Dashboard
-              </Link>
-              <span>/</span>
-              <span className="font-mono text-zinc-400">{repoFullName}</span>
-            </div>
+        {/* Header */}
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+          <div className="space-y-2 min-w-0">
+            <Link
+              to="/dashboard"
+              className="inline-flex items-center gap-1.5 text-xs text-neutral-500 hover:text-neutral-200 transition-colors"
+            >
+              <ArrowLeft className="h-3 w-3" />
+              <span>Dashboard</span>
+            </Link>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl font-semibold tracking-tight font-mono text-zinc-100">{repoFullName}</h1>
-              <span className="inline-flex items-center gap-1 rounded border border-zinc-800 bg-[#111114] px-2 py-0.5 text-xs font-mono text-zinc-300">
-                <GitBranch className="h-3 w-3 text-emerald-400" />
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-xl sm:text-2xl font-semibold tracking-tight font-mono text-white truncate">
+                <span className="text-neutral-500">{analysis.owner}/</span>
+                {analysis.repositoryName}
+              </h1>
+              <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.1] bg-[#0a0a0a] px-2 py-0.5 text-[11px] font-mono text-neutral-300">
+                <GitBranch className="h-3 w-3 text-neutral-400" />
                 {analysis.defaultBranch}
               </span>
-              <span className="inline-flex items-center gap-1 rounded border border-zinc-800 bg-[#111114] px-2 py-0.5 text-xs font-mono text-zinc-400">
-                {analysis.analysisSource === 'llm' ? `AI (${analysis.llmModelUsed || 'LLM'})` : 'Static + Heuristic'}
-              </span>
             </div>
 
-            <p className="text-sm text-zinc-400 max-w-3xl">
-              {analysis.description || 'No repository description provided on GitHub.'}
-            </p>
+            {analysis.description && (
+              <p className="text-sm text-neutral-400 max-w-3xl leading-relaxed">{analysis.description}</p>
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <a
               href={analysis.repositoryUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-[#111114] px-3 py-1.5 text-xs font-medium text-zinc-300 hover:border-zinc-700 hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.1] bg-[#0a0a0a] px-3 py-1.5 text-xs font-medium text-neutral-300 hover:border-white/25 hover:text-white transition-colors"
             >
               <span>GitHub</span>
-              <ExternalLink className="h-3.5 w-3.5" />
+              <ExternalLink className="h-3 w-3" />
             </a>
             <Link
               to={`/analysis/${analysis._id}/chat`}
-              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-[#111114] px-3 py-1.5 text-xs font-medium text-blue-400 hover:border-blue-500/40 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.1] bg-[#0a0a0a] px-3 py-1.5 text-xs font-medium text-neutral-200 hover:border-white/25 hover:text-white transition-colors"
             >
-              <Maximize2 className="h-3.5 w-3.5" />
-              <span>Full Chat View</span>
+              <Maximize2 className="h-3 w-3" />
+              <span>Full Chat</span>
             </Link>
             <button
               type="button"
               onClick={handleReanalyze}
               disabled={refreshing}
-              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-[#111114] px-3 py-1.5 text-xs font-medium text-zinc-300 hover:border-zinc-700 hover:text-white disabled:opacity-50 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.1] bg-[#0a0a0a] px-3 py-1.5 text-xs font-medium text-neutral-300 hover:border-white/25 hover:text-white disabled:opacity-50 transition-colors cursor-pointer"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-              <span>{refreshing ? 'Refreshing...' : 'Re-analyze'}</span>
+              <RefreshCw className={`h-3 w-3 ${refreshing ? 'animate-spin' : ''}`} />
+              <span>{refreshing ? 'Refreshing' : 'Re-analyze'}</span>
             </button>
             <button
               type="button"
               onClick={handleDelete}
               disabled={deleting}
-              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-[#111114] px-3 py-1.5 text-xs font-medium text-zinc-400 hover:border-red-900/60 hover:text-red-400 disabled:opacity-50 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.1] bg-[#0a0a0a] px-3 py-1.5 text-xs font-medium text-neutral-400 hover:border-red-500/30 hover:text-red-400 disabled:opacity-50 transition-colors cursor-pointer"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <Trash2 className="h-3 w-3" />
               <span>Delete</span>
             </button>
           </div>
         </div>
 
         {error && (
-          <div className="rounded-md border border-red-900/60 bg-red-950/30 px-4 py-2.5 text-xs text-red-300">
+          <div className="rounded-lg border border-red-500/20 bg-red-950/20 px-4 py-2.5 text-xs text-red-300">
             {error}
           </div>
         )}
 
-        {/* Quick stats row */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3.5">
-            <div className="text-[11px] text-zinc-500 font-mono">PRIMARY LANG</div>
-            <div className="mt-1 text-sm font-semibold text-zinc-100 truncate">{analysis.primaryLanguage || 'Unknown'}</div>
+        {/* Unified Metric Strip */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08] rounded-xl border border-white/[0.08] bg-[#0a0a0a] overflow-hidden">
+          <div className="px-4 py-3">
+            <div className="text-[11px] text-neutral-500">Language</div>
+            <div className="mt-1 text-sm font-medium text-white truncate">
+              {analysis.primaryLanguage || 'Unknown'}
+            </div>
           </div>
-          <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3.5">
-            <div className="text-[11px] text-zinc-500 font-mono">FILES / DIRS</div>
-            <div className="mt-1 text-sm font-semibold text-zinc-100 font-mono">
+          <div className="px-4 py-3">
+            <div className="text-[11px] text-neutral-500">Files / Dirs</div>
+            <div className="mt-1 text-sm font-medium text-white font-mono tabular-nums">
               {analysis.fileCount} / {analysis.directoryCount}
             </div>
           </div>
-          <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3.5">
-            <div className="text-[11px] text-zinc-500 font-mono">DEPENDENCIES</div>
-            <div className="mt-1 text-sm font-semibold text-zinc-100 font-mono">{analysis.dependencies?.length ?? 0}</div>
+          <div className="px-4 py-3">
+            <div className="text-[11px] text-neutral-500">Dependencies</div>
+            <div className="mt-1 text-sm font-medium text-white font-mono tabular-nums">
+              {analysis.dependencies?.length ?? 0}
+            </div>
           </div>
-          <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3.5">
-            <div className="text-[11px] text-zinc-500 font-mono">STARS / FORKS</div>
-            <div className="mt-1 flex items-center gap-2 text-sm font-semibold text-zinc-100 font-mono">
+          <div className="px-4 py-3">
+            <div className="text-[11px] text-neutral-500">Stars / Forks</div>
+            <div className="mt-1 flex items-center gap-2.5 text-sm font-medium text-white font-mono tabular-nums">
               <span className="inline-flex items-center gap-1">
-                <Star className="h-3.5 w-3.5 text-zinc-500" />
+                <Star className="h-3 w-3 text-neutral-500" />
                 {analysis.stars}
               </span>
               <span className="inline-flex items-center gap-1">
-                <GitFork className="h-3.5 w-3.5 text-zinc-500" />
+                <GitFork className="h-3 w-3 text-neutral-500" />
                 {analysis.forks}
               </span>
             </div>
           </div>
-          <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3.5">
-            <div className="text-[11px] text-zinc-500 font-mono">LICENSE</div>
-            <div className="mt-1 text-sm font-semibold text-zinc-100 font-mono truncate">
-              {analysis.license || 'Unspecified'}
+          <div className="px-4 py-3">
+            <div className="text-[11px] text-neutral-500">License</div>
+            <div className="mt-1 text-sm font-medium text-white font-mono truncate">
+              {analysis.license || 'None'}
             </div>
           </div>
-          <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3.5">
-            <div className="text-[11px] text-zinc-500 font-mono">CODE HEALTH</div>
-            <div className="mt-1 text-sm font-semibold text-emerald-400 font-mono">{healthScore} / 100</div>
+          <div className="px-4 py-3">
+            <div className="text-[11px] text-neutral-500">Health</div>
+            <div className="mt-1 text-sm font-medium text-white font-mono tabular-nums">
+              {healthScore} <span className="text-neutral-500 text-xs">/ 100</span>
+            </div>
           </div>
         </div>
 
-        {/* Section tabs */}
-        <div className="flex items-center gap-1 overflow-x-auto border-b border-zinc-800 pb-px">
+        {/* Navigation Tabs */}
+        <div className="flex items-center gap-1 overflow-x-auto border-b border-white/[0.08]">
           {TABS.map(({ id: tabId, label, icon: Icon }) => {
             const active = activeTab === tabId;
             return (
@@ -270,41 +285,64 @@ export function AnalysisPage() {
                 onClick={() => setActiveTab(tabId)}
                 className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                   active
-                    ? 'border-emerald-400 text-emerald-400'
-                    : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                    ? 'border-white text-white'
+                    : 'border-transparent text-neutral-500 hover:text-neutral-200'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
                 <span>{label}</span>
+                {tabId === 'structure' && (
+                  <span className="rounded bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-mono text-neutral-400 tabular-nums">
+                    {analysis.fileCount}
+                  </span>
+                )}
+                {tabId === 'quality' && (
+                  <span className="rounded bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-mono text-neutral-400 tabular-nums">
+                    {healthScore}
+                  </span>
+                )}
               </button>
             );
           })}
         </div>
 
-        {/* Tab content */}
+        {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Architecture Summary & Entry Points */}
-              <div className="lg:col-span-2 rounded-lg border border-zinc-800 bg-[#111114] p-5 space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-zinc-100">Architecture Overview</h2>
-                  <span className="rounded border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[11px] font-mono text-blue-300">
-                    {analysis.architecture?.pattern || 'Repository Structure'}
-                  </span>
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              {/* Left column: Architecture & Key Modules */}
+              <div className="lg:col-span-8 rounded-xl border border-white/[0.08] bg-[#0a0a0a] p-5 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-sm font-medium text-white">Architecture</h2>
+                  <div className="flex items-center gap-2">
+                    {analysis.architecture?.pattern && (
+                      <span className="rounded-md border border-white/[0.1] bg-black px-2 py-0.5 text-[11px] font-mono text-neutral-300">
+                        {analysis.architecture.pattern}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('architecture')}
+                      className="inline-flex items-center gap-1 text-[11px] text-neutral-400 hover:text-white transition-colors cursor-pointer"
+                    >
+                      <span>Open map</span>
+                      <ArrowRight className="h-3 w-3" />
+                    </button>
+                  </div>
                 </div>
-                <p className="text-sm leading-relaxed text-zinc-300">
+
+                <p className="text-sm leading-relaxed text-neutral-300">
                   {analysis.architecture?.summary || 'No architecture summary available.'}
                 </p>
 
                 {analysis.architecture?.entryPoints?.length > 0 && (
-                  <div>
-                    <div className="text-xs font-mono text-zinc-500 mb-2">ENTRY POINTS</div>
-                    <div className="flex flex-wrap gap-2">
+                  <div className="space-y-2">
+                    <div className="text-xs text-neutral-500">Entry Points</div>
+                    <div className="flex flex-wrap gap-1.5">
                       {analysis.architecture.entryPoints.map((ep) => (
                         <span
                           key={ep}
-                          className="rounded border border-zinc-800 bg-[#09090b] px-2.5 py-1 text-xs font-mono text-emerald-300"
+                          className="rounded-md border border-white/[0.08] bg-black px-2.5 py-1 text-xs font-mono text-neutral-200"
                         >
                           {ep}
                         </span>
@@ -314,13 +352,16 @@ export function AnalysisPage() {
                 )}
 
                 {analysis.architecture?.keyModules?.length > 0 && (
-                  <div className="pt-2 border-t border-zinc-800/80">
-                    <div className="text-xs font-mono text-zinc-500 mb-2.5">KEY MODULES</div>
+                  <div className="space-y-2.5 pt-2 border-t border-white/[0.08]">
+                    <div className="text-xs text-neutral-500">Key Modules</div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {analysis.architecture.keyModules.map((mod) => (
-                        <div key={mod.path} className="rounded-md border border-zinc-800 bg-[#09090b] p-3">
-                          <div className="text-xs font-mono text-zinc-200 truncate">{mod.path}</div>
-                          <div className="mt-1 text-xs text-zinc-400">{mod.responsibility}</div>
+                        <div
+                          key={mod.path}
+                          className="rounded-lg border border-white/[0.06] bg-black p-3 hover:border-white/[0.14] transition-colors"
+                        >
+                          <div className="text-xs font-mono text-neutral-100 truncate">{mod.path}</div>
+                          <div className="mt-1 text-xs text-neutral-500 leading-relaxed">{mod.responsibility}</div>
                         </div>
                       ))}
                     </div>
@@ -328,75 +369,135 @@ export function AnalysisPage() {
                 )}
               </div>
 
-              {/* Languages Chart */}
-              <div className="rounded-lg border border-zinc-800 bg-[#111114] p-5 flex flex-col justify-between">
-                <div>
-                  <h2 className="text-sm font-semibold text-zinc-100 mb-1">Languages Detected</h2>
-                  <p className="text-xs text-zinc-500 mb-4">Byte-weighted distribution across repository</p>
+              {/* Right column: Languages + Health Snapshot */}
+              <div className="lg:col-span-4 space-y-5">
+                <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0a] p-5 space-y-4">
+                  <h2 className="text-sm font-medium text-white">Languages</h2>
+
+                  {languages.length === 0 ? (
+                    <p className="text-xs text-neutral-500 py-6 text-center">No language data reported.</p>
+                  ) : (
+                    <>
+                      {/* Stacked proportion bar */}
+                      <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-black gap-px">
+                        {languages.map((lang, idx) => (
+                          <div
+                            key={lang.name}
+                            style={{
+                              width: `${Math.max(lang.percentage, 2)}%`,
+                              backgroundColor: LANG_SHADES[idx % LANG_SHADES.length],
+                            }}
+                            title={`${lang.name}: ${lang.percentage}%`}
+                          />
+                        ))}
+                      </div>
+
+                      <div className="h-44 w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart data={languages} layout="vertical" margin={{ top: 0, right: 42, left: 0, bottom: 0 }}>
+                            <XAxis type="number" domain={[0, 100]} hide />
+                            <YAxis
+                              type="category"
+                              dataKey="name"
+                              width={82}
+                              tick={{ fill: '#a3a3a3', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                              axisLine={false}
+                              tickLine={false}
+                            />
+                            <Tooltip
+                              cursor={{ fill: 'rgba(255,255,255,0.03)' }}
+                              contentStyle={{
+                                backgroundColor: '#000000',
+                                borderColor: 'rgba(255,255,255,0.12)',
+                                fontSize: '12px',
+                                borderRadius: '8px',
+                                color: '#f5f5f5',
+                              }}
+                              formatter={(val) => [`${val}%`, 'Share']}
+                            />
+                            <Bar dataKey="percentage" radius={[0, 3, 3, 0]} barSize={12}>
+                              {languages.map((entry, idx) => (
+                                <Cell key={entry.name} fill={LANG_SHADES[idx % LANG_SHADES.length]} />
+                              ))}
+                              <LabelList
+                                dataKey="percentage"
+                                position="right"
+                                formatter={(val) => `${val}%`}
+                                style={{
+                                  fill: '#737373',
+                                  fontSize: 11,
+                                  fontFamily: 'JetBrains Mono',
+                                }}
+                              />
+                            </Bar>
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </>
+                  )}
                 </div>
 
-                {languages.length === 0 ? (
-                  <p className="text-xs text-zinc-500 py-8 text-center">No language breakdown reported.</p>
-                ) : (
-                  <>
-                    <div className="h-48 w-full">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={languages} layout="vertical" margin={{ top: 0, right: 16, left: 0, bottom: 0 }}>
-                          <XAxis type="number" domain={[0, 100]} hide />
-                          <YAxis
-                            type="category"
-                            dataKey="name"
-                            width={85}
-                            tick={{ fill: '#a1a1aa', fontSize: 11, fontFamily: 'JetBrains Mono' }}
-                            axisLine={false}
-                            tickLine={false}
-                          />
-                          <Tooltip
-                            cursor={{ fill: 'rgba(255,255,255,0.03)' }}
-                            contentStyle={{
-                              backgroundColor: '#09090b',
-                              borderColor: '#27272a',
-                              fontSize: '12px',
-                              borderRadius: '6px',
-                            }}
-                            formatter={(val) => [`${val}%`, 'Share']}
-                          />
-                          <Bar dataKey="percentage" radius={[0, 4, 4, 0]} barSize={16}>
-                            {languages.map((entry, idx) => (
-                              <Cell key={entry.name} fill={LANG_COLORS[idx % LANG_COLORS.length]} />
-                            ))}
-                          </Bar>
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </div>
+                {/* Health Snapshot */}
+                <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0a] p-5 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-medium text-white">Code Health</h2>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('quality')}
+                      className="inline-flex items-center gap-1 text-[11px] text-neutral-400 hover:text-white transition-colors cursor-pointer"
+                    >
+                      <span>Details</span>
+                      <ArrowRight className="h-3 w-3" />
+                    </button>
+                  </div>
 
-                    <div className="mt-3 space-y-1.5 border-t border-zinc-800 pt-3">
-                      {languages.map((lang, idx) => (
-                        <div key={lang.name} className="flex items-center justify-between text-xs font-mono">
-                          <div className="flex items-center gap-2 text-zinc-300">
-                            <span
-                              className="h-2 w-2 rounded-full"
-                              style={{ backgroundColor: LANG_COLORS[idx % LANG_COLORS.length] }}
-                            />
-                            <span>{lang.name}</span>
-                          </div>
-                          <span className="text-zinc-500">{lang.percentage}%</span>
-                        </div>
-                      ))}
+                  <div>
+                    <div className="flex items-baseline justify-between mb-2">
+                      <span className="text-2xl font-semibold text-white font-mono tabular-nums">{healthScore}</span>
+                      <span className="text-xs font-mono text-neutral-500">/ 100</span>
                     </div>
-                  </>
-                )}
+                    <div className="h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-white transition-all"
+                        style={{ width: `${Math.min(100, Math.max(0, healthScore))}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-1.5 text-xs font-mono">
+                    {signalItems.map(([label, present]) => (
+                      <div
+                        key={label}
+                        className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 ${
+                          present
+                            ? 'border-white/[0.14] bg-white/[0.04] text-neutral-100'
+                            : 'border-white/[0.05] bg-black text-neutral-600'
+                        }`}
+                      >
+                        {present ? (
+                          <Check className="h-3 w-3 text-white shrink-0" />
+                        ) : (
+                          <Minus className="h-3 w-3 text-neutral-700 shrink-0" />
+                        )}
+                        <span className="truncate">{label}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* Dependencies Section */}
-            <div className="rounded-lg border border-zinc-800 bg-[#111114] overflow-hidden">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800 px-5 py-3.5">
+            {/* Dependencies Table */}
+            <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0a] overflow-hidden">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-3.5">
                 <div className="flex items-center gap-2">
-                  <Package className="h-4 w-4 text-emerald-400" />
-                  <h2 className="text-sm font-semibold text-zinc-100">
-                    Important Dependencies ({analysis.dependencies?.length ?? 0})
+                  <Package className="h-4 w-4 text-neutral-400" />
+                  <h2 className="text-sm font-medium text-white">
+                    Dependencies
                   </h2>
+                  <span className="text-xs font-mono text-neutral-500 tabular-nums">
+                    {analysis.dependencies?.length ?? 0}
+                  </span>
                 </div>
                 {analysis.dependencies?.length > 0 && (
                   <input
@@ -404,21 +505,21 @@ export function AnalysisPage() {
                     value={depFilter}
                     onChange={(e) => setDepFilter(e.target.value)}
                     placeholder="Filter dependencies..."
-                    className="w-full sm:w-64 rounded-md border border-zinc-800 bg-[#09090b] px-3 py-1.5 text-xs text-zinc-200 placeholder-zinc-600 focus:border-emerald-500/60 focus:outline-none"
+                    className="w-full sm:w-64 rounded-md border border-white/[0.08] bg-black px-3 py-1.5 text-xs text-neutral-200 placeholder-neutral-600 focus:border-white/30 focus:outline-none"
                   />
                 )}
               </div>
 
               {filteredDeps.length === 0 ? (
-                <div className="p-6 text-xs text-zinc-500">
+                <div className="p-6 text-xs text-neutral-500">
                   {analysis.dependencies?.length === 0
-                    ? 'No dependency manifests (package.json, requirements.txt, pyproject.toml, go.mod, Cargo.toml) detected.'
+                    ? 'No dependency manifests detected.'
                     : 'No dependencies match your filter.'}
                 </div>
               ) : (
                 <div className="overflow-x-auto max-h-80">
                   <table className="w-full text-left text-xs">
-                    <thead className="sticky top-0 bg-[#0c0c0e] border-b border-zinc-800 text-zinc-500 font-mono">
+                    <thead className="sticky top-0 bg-black border-b border-white/[0.08] text-neutral-500 font-mono">
                       <tr>
                         <th className="px-5 py-2.5 font-medium">Package</th>
                         <th className="px-5 py-2.5 font-medium">Version</th>
@@ -426,17 +527,17 @@ export function AnalysisPage() {
                         <th className="px-5 py-2.5 font-medium">Manifest</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-zinc-800/70 font-mono">
+                    <tbody className="divide-y divide-white/[0.05] font-mono">
                       {filteredDeps.map((dep, idx) => (
-                        <tr key={`${dep.name}-${dep.source}-${idx}`} className="hover:bg-zinc-900/40">
-                          <td className="px-5 py-2 text-zinc-200">{dep.name}</td>
-                          <td className="px-5 py-2 text-emerald-400">{dep.version || '—'}</td>
+                        <tr key={`${dep.name}-${dep.source}-${idx}`} className="hover:bg-white/[0.03] transition-colors">
+                          <td className="px-5 py-2 text-neutral-200">{dep.name}</td>
+                          <td className="px-5 py-2 text-neutral-400">{dep.version || '—'}</td>
                           <td className="px-5 py-2">
-                            <span className="rounded border border-zinc-800 bg-[#09090b] px-1.5 py-0.5 text-[10px] text-zinc-400">
+                            <span className="rounded border border-white/[0.08] bg-black px-1.5 py-0.5 text-[10px] text-neutral-400">
                               {dep.kind}
                             </span>
                           </td>
-                          <td className="px-5 py-2 text-zinc-500">{dep.source}</td>
+                          <td className="px-5 py-2 text-neutral-500">{dep.source}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -447,21 +548,16 @@ export function AnalysisPage() {
           </div>
         )}
 
+        {/* Architecture Tab */}
         {activeTab === 'architecture' && (
-          <div className="space-y-4">
-            <div className="rounded-lg border border-zinc-800 bg-[#111114] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <div className="text-xs font-mono text-emerald-400">{analysis.architecture?.pattern}</div>
-                <p className="text-sm text-zinc-300 mt-0.5">{analysis.architecture?.summary}</p>
-              </div>
-            </div>
-            <ArchitectureGraph
-              initialNodes={analysis.architecture?.nodes || []}
-              initialEdges={analysis.architecture?.edges || []}
-            />
-          </div>
+          <ArchitectureGraph
+            initialNodes={analysis.architecture?.nodes || []}
+            initialEdges={analysis.architecture?.edges || []}
+            pattern={analysis.architecture?.pattern}
+          />
         )}
 
+        {/* Files Tab */}
         {activeTab === 'structure' && (
           <FolderTree
             root={analysis.folderStructure}
@@ -471,36 +567,33 @@ export function AnalysisPage() {
           />
         )}
 
+        {/* Quality Tab */}
         {activeTab === 'quality' && (
-          <div className="space-y-6">
-            <div className="rounded-lg border border-zinc-800 bg-[#111114] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <div className="text-xs font-mono text-zinc-500">OVERALL CODE HEALTH</div>
-                <div className="mt-1 flex items-baseline gap-2">
-                  <span className="text-3xl font-semibold text-emerald-400 font-mono">{healthScore}</span>
-                  <span className="text-sm text-zinc-500 font-mono">/ 100</span>
+          <div className="space-y-5">
+            <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0a] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+              <div className="space-y-1.5 max-w-2xl">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-3xl font-semibold text-white font-mono tabular-nums">{healthScore}</span>
+                  <span className="text-sm text-neutral-500 font-mono">/ 100</span>
                 </div>
-                <p className="mt-1 text-sm text-zinc-300">{analysis.codeHealth?.summary}</p>
+                <p className="text-sm text-neutral-300 leading-relaxed">{analysis.codeHealth?.summary}</p>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono shrink-0">
-                {[
-                  ['README', metrics.hasReadme],
-                  ['Tests', metrics.hasTests],
-                  ['Linter', metrics.hasLinting],
-                  ['CI/CD', metrics.hasCiCd],
-                  ['Docker', metrics.hasDocker],
-                  ['.env.example', metrics.hasEnvExample],
-                ].map(([label, present]) => (
+                {signalItems.map(([label, present]) => (
                   <div
                     key={label}
-                    className={`flex items-center gap-1.5 rounded border px-2.5 py-1.5 ${
+                    className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 ${
                       present
-                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                        : 'border-zinc-800 bg-[#09090b] text-zinc-500'
+                        ? 'border-white/[0.14] bg-white/[0.05] text-white'
+                        : 'border-white/[0.06] bg-black text-neutral-600'
                     }`}
                   >
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                    {present ? (
+                      <Check className="h-3.5 w-3.5 text-white shrink-0" />
+                    ) : (
+                      <Minus className="h-3.5 w-3.5 text-neutral-700 shrink-0" />
+                    )}
                     <span>{label}</span>
                   </div>
                 ))}
@@ -508,42 +601,42 @@ export function AnalysisPage() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div className="rounded-lg border border-zinc-800 bg-[#111114] p-5 space-y-3">
-                <div className="flex items-center gap-2 text-sm font-semibold text-emerald-400">
-                  <CheckCircle2 className="h-4 w-4" />
+              <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0a] p-5 space-y-3">
+                <div className="flex items-center gap-2 text-sm font-medium text-white">
+                  <ShieldCheck className="h-4 w-4 text-neutral-300" />
                   <span>Strengths</span>
                 </div>
-                <ul className="space-y-2 text-xs leading-relaxed text-zinc-300">
+                <ul className="space-y-2 text-xs leading-relaxed text-neutral-300">
                   {(analysis.codeHealth?.strengths || []).map((item, i) => (
-                    <li key={i} className="rounded bg-[#09090b] border border-zinc-800/80 p-2.5">
+                    <li key={i} className="rounded-lg bg-black border border-white/[0.06] p-3">
                       {item}
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="rounded-lg border border-zinc-800 bg-[#111114] p-5 space-y-3">
-                <div className="flex items-center gap-2 text-sm font-semibold text-blue-400">
-                  <AlertTriangle className="h-4 w-4" />
-                  <span>Code-Quality Observations</span>
+              <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0a] p-5 space-y-3">
+                <div className="flex items-center gap-2 text-sm font-medium text-white">
+                  <AlertTriangle className="h-4 w-4 text-neutral-300" />
+                  <span>Observations</span>
                 </div>
-                <ul className="space-y-2 text-xs leading-relaxed text-zinc-300">
+                <ul className="space-y-2 text-xs leading-relaxed text-neutral-300">
                   {(analysis.codeHealth?.observations || []).map((item, i) => (
-                    <li key={i} className="rounded bg-[#09090b] border border-zinc-800/80 p-2.5">
+                    <li key={i} className="rounded-lg bg-black border border-white/[0.06] p-3">
                       {item}
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="rounded-lg border border-zinc-800 bg-[#111114] p-5 space-y-3">
-                <div className="flex items-center gap-2 text-sm font-semibold text-amber-400">
-                  <Lightbulb className="h-4 w-4" />
-                  <span>Potential Improvements</span>
+              <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0a] p-5 space-y-3">
+                <div className="flex items-center gap-2 text-sm font-medium text-white">
+                  <Lightbulb className="h-4 w-4 text-neutral-300" />
+                  <span>Improvements</span>
                 </div>
-                <ul className="space-y-2 text-xs leading-relaxed text-zinc-300">
+                <ul className="space-y-2 text-xs leading-relaxed text-neutral-300">
                   {(analysis.codeHealth?.improvements || []).map((item, i) => (
-                    <li key={i} className="rounded bg-[#09090b] border border-zinc-800/80 p-2.5">
+                    <li key={i} className="rounded-lg bg-black border border-white/[0.06] p-3">
                       {item}
                     </li>
                   ))}
@@ -553,6 +646,7 @@ export function AnalysisPage() {
           </div>
         )}
 
+        {/* AI Assistant Tab */}
         {activeTab === 'chat' && <ChatPanel analysisId={analysis._id} repoLabel={repoFullName} />}
       </main>
     </div>

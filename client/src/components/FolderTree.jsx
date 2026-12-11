@@ -33,34 +33,34 @@ function TreeNode({ node, depth, query }) {
       <div
         onClick={() => isDir && setOpen((prev) => !prev)}
         style={{ paddingLeft: `${depth * 14 + 8}px` }}
-        className={`flex items-center justify-between rounded px-2 py-1 text-xs font-mono transition-colors ${
-          isDir ? 'cursor-pointer hover:bg-zinc-900 text-zinc-200' : 'text-zinc-400 hover:bg-zinc-900/50'
+        className={`flex items-center justify-between rounded-md px-2 py-1 text-xs font-mono transition-colors ${
+          isDir ? 'cursor-pointer hover:bg-white/[0.04] text-neutral-200' : 'text-neutral-400 hover:bg-white/[0.03]'
         }`}
       >
         <div className="flex items-center gap-1.5 min-w-0">
           {isDir ? (
             <>
               {isExpanded ? (
-                <ChevronDown className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
+                <ChevronDown className="h-3.5 w-3.5 text-neutral-500 shrink-0" />
               ) : (
-                <ChevronRight className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
+                <ChevronRight className="h-3.5 w-3.5 text-neutral-500 shrink-0" />
               )}
               {isExpanded ? (
-                <FolderOpen className="h-3.5 w-3.5 text-blue-400 shrink-0" />
+                <FolderOpen className="h-3.5 w-3.5 text-neutral-200 shrink-0" />
               ) : (
-                <Folder className="h-3.5 w-3.5 text-blue-400/80 shrink-0" />
+                <Folder className="h-3.5 w-3.5 text-neutral-400 shrink-0" />
               )}
             </>
           ) : (
             <>
               <span className="w-3.5 shrink-0" />
-              <FileCode2 className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
+              <FileCode2 className="h-3.5 w-3.5 text-neutral-600 shrink-0" />
             </>
           )}
           <span className="truncate">{node.name}</span>
         </div>
         {!isDir && node.size > 0 && (
-          <span className="text-[11px] text-zinc-600 shrink-0 ml-3">{formatBytes(node.size)}</span>
+          <span className="text-[11px] text-neutral-600 shrink-0 ml-3 tabular-nums">{formatBytes(node.size)}</span>
         )}
       </div>
 
@@ -81,39 +81,39 @@ export function FolderTree({ root, fileCount, directoryCount, truncated }) {
 
   if (!root || !Array.isArray(root.children) || root.children.length === 0) {
     return (
-      <div className="rounded-lg border border-zinc-800 bg-[#111114] p-6 text-sm text-zinc-400">
+      <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0a] p-6 text-sm text-neutral-400">
         No folder hierarchy available for this repository.
       </div>
     );
   }
 
   return (
-    <div className="rounded-lg border border-zinc-800 bg-[#111114] overflow-hidden">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800 px-4 py-3">
-        <div className="flex items-center gap-3 text-xs text-zinc-400 font-mono">
+    <div className="rounded-xl border border-white/[0.08] bg-[#0a0a0a] overflow-hidden">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] px-4 py-3">
+        <div className="flex items-center gap-2.5 text-xs text-neutral-400 font-mono tabular-nums">
           <span>{directoryCount} directories</span>
-          <span className="text-zinc-700">•</span>
+          <span className="text-neutral-700">·</span>
           <span>{fileCount} files</span>
           {truncated && (
-            <span className="rounded bg-zinc-900 border border-zinc-800 px-1.5 py-0.5 text-[11px] text-amber-400">
-              capped view
+            <span className="rounded border border-white/[0.1] bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-neutral-400">
+              capped
             </span>
           )}
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-500" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filter files or folders..."
-            className="w-full rounded-md border border-zinc-800 bg-[#09090b] pl-8 pr-3 py-1.5 text-xs text-zinc-200 placeholder-zinc-600 focus:border-emerald-500/60 focus:outline-none"
+            placeholder="Filter files..."
+            className="w-full rounded-md border border-white/[0.08] bg-black pl-8 pr-3 py-1.5 text-xs text-neutral-200 placeholder-neutral-600 focus:border-white/30 focus:outline-none"
           />
         </div>
       </div>
 
-      <div className="max-h-[520px] overflow-y-auto p-2">
+      <div className="max-h-[540px] overflow-y-auto p-2">
         {root.children.map((child) => (
           <TreeNode key={child.path || child.name} node={child} depth={0} query={normalizedQuery} />
         ))}
