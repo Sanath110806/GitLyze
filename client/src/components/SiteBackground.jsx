@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import AeroShards from './AeroShards';
+import { FallbackAeroShards } from './FallbackAeroShards';
 
 export function SiteBackground({ subtle = false }) {
   const [gpuFailed, setGpuFailed] = useState(false);
@@ -14,36 +15,40 @@ export function SiteBackground({ subtle = false }) {
         className="absolute inset-0"
         style={{
           backgroundImage: [
-            'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(161, 161, 170, 0.14), transparent 70%)',
-            'radial-gradient(ellipse 55% 45% at 85% 90%, rgba(113, 113, 122, 0.09), transparent 65%)',
-            'radial-gradient(ellipse 45% 40% at 10% 70%, rgba(82, 82, 91, 0.08), transparent 65%)',
+            'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(161, 161, 170, 0.16), transparent 70%)',
+            'radial-gradient(ellipse 55% 45% at 85% 90%, rgba(113, 113, 122, 0.10), transparent 65%)',
+            'radial-gradient(ellipse 45% 40% at 10% 70%, rgba(82, 82, 91, 0.09), transparent 65%)',
           ].join(', '),
         }}
       />
 
-      {!gpuFailed && (
+      {!gpuFailed ? (
         <div
           className={`absolute inset-0 transition-opacity duration-700 ${
-            subtle ? 'opacity-40' : 'opacity-90'
+            subtle ? 'opacity-45' : 'opacity-100'
           }`}
         >
           <AeroShards
-            shardColor="#63636e"
-            accentColor="#d4d4d8"
+            shardColor="#8b8b99"
+            accentColor="#f4f4f5"
             backgroundColor="transparent"
             placement="full"
             material="glass"
             markers="plus"
             count={1100}
             depthOfField={0.75}
-            glow={0.28}
+            glow={0.4}
             grain={0.05}
-            vignette={0.35}
+            vignette={0.25}
             mouseInteraction
             pulseOnClick
             holdToGather
             onError={() => setGpuFailed(true)}
           />
+        </div>
+      ) : (
+        <div className="absolute inset-0">
+          <FallbackAeroShards subtle={subtle} />
         </div>
       )}
 
@@ -51,8 +56,8 @@ export function SiteBackground({ subtle = false }) {
       <div
         className={`absolute inset-0 ${
           subtle
-            ? 'bg-gradient-to-b from-[#070709]/65 via-[#070709]/55 to-[#070709]/80'
-            : 'bg-gradient-to-b from-[#070709]/35 via-transparent to-[#070709]/65'
+            ? 'bg-gradient-to-b from-[#070709]/60 via-[#070709]/50 to-[#070709]/75'
+            : 'bg-gradient-to-b from-[#070709]/25 via-transparent to-[#070709]/55'
         }`}
       />
     </div>
