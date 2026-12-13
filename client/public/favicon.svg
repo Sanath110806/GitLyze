@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="9" fill="#121216" />
-  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="8.25" stroke="rgba(255,255,255,0.24)" stroke-width="1.5" />
-  <path d="M11.5 9.5V22.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
-  <path d="M20.5 11.5C20.5 15.2 17.6 17 14 17H11.5" stroke="rgba(255,255,255,0.78)" stroke-width="1.75" stroke-linecap="round" />
-  <circle cx="11.5" cy="9.5" r="2.2" fill="#FFFFFF" />
-  <circle cx="11.5" cy="22.5" r="2.2" fill="rgba(255,255,255,0.88)" />
-  <path d="M20.5 7.75L23.25 10.5L20.5 13.25L17.75 10.5L20.5 7.75Z" fill="#FFFFFF" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <circle cx="50" cy="50" r="48" fill="#09090B" />
+  <circle cx="50" cy="50" r="45.2" stroke="#FFFFFF" stroke-width="6.2" />
+  <path d="M34.5 28V72" stroke="#FFFFFF" stroke-width="7.4" stroke-linecap="round" />
+  <path d="M34.5 62C34.5 50.5 44.5 50 54.5 50C62.5 50 67 45 67 35" stroke="#FFFFFF" stroke-width="7.4" stroke-linecap="round" />
+  <circle cx="34.5" cy="27.5" r="7.4" fill="#FFFFFF" />
+  <circle cx="34.5" cy="72.5" r="7.4" fill="#FFFFFF" />
+  <rect x="-8.8" y="-8.8" width="17.6" height="17.6" transform="translate(67 31) rotate(45)" fill="#FFFFFF" />
 </svg>
