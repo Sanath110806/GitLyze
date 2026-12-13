@@ -32,7 +32,7 @@ export function ChatPage() {
   return (
     <div className="min-h-screen text-zinc-100">
       <Navbar />
-      <main className="mx-auto max-w-5xl px-4 sm:px-6 py-6 space-y-4">
+      <main className="mx-auto max-w-5xl px-4 sm:px-6 pt-24 pb-8 space-y-4">
         <div className="flex items-center justify-between">
           <Link
             to={`/analysis/${id}`}
@@ -55,7 +55,7 @@ export function ChatPage() {
             Loading workspace...
           </div>
         ) : error ? (
-          <div className="rounded-xl border border-red-500/20 bg-red-950/30 p-5 text-xs text-red-300">{error}</div>
+          <div className="liquid-glass rounded-2xl border-red-500/20 bg-red-950/30 p-5 text-xs text-red-300">{error}</div>
         ) : (
           <ChatPanel
             analysisId={analysis._id}

@@ -1,18 +1,10 @@
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, FolderGit2, History, Loader2 } from 'lucide-react';
+import { analysisApi } from '../api/client';
+import { HistoryDrawer } from '../components/HistoryDrawer';
 import { Navbar } from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
-
-const HEADLINE_WORDS = [
-  'Understand',
-  'unfamiliar',
-  'GitHub',
-  'repositories',
-  'without',
-  'reading',
-  'every',
-  'file.',
-];
 
 const TRUSTED_COMPANIES = [
   {
@@ -58,58 +50,111 @@ const TRUSTED_COMPANIES = [
 ];
 
 export function LandingPage() {
+  const navigate = useNavigate();
   const { user } = useAuth();
+
+  const [repoUrl, setRepoUrl] = useState('');
+  const [analyzing, setAnalyzing] = useState(false);
+  const [error, setError] = useState('');
+  const [historyOpen, setHistoryOpen] = useState(false);
+
+  const handleAnalyse = async (e) => {
+    e.preventDefault();
+    const clean = repoUrl.trim();
+    if (!clean || analyzing) return;
+
+    setError('');
+    setAnalyzing(true);
+    try {
+      const res = await analysisApi.analyze(clean, false);
+      navigate(`/analysis/${res.analysis._id}`);
+    } catch (err) {
+      setError(err.message || 'Could not analyse repository.');
+    } finally {
+      setAnalyzing(false);
+    }
+  };
 
   return (
     <div className="min-h-screen text-zinc-100 flex flex-col">
       <Navbar />
 
-      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-16">
-        <div className="mx-auto max-w-3xl text-center">
-          <h1 className="animate-fade-up text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.1] text-zinc-200">
-            {HEADLINE_WORDS.map((word, index) => (
-              <span key={`${word}-${index}`}>
-                <span className="hero-word bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent hover:text-white">
-                  {word}
-                </span>
-                {index < HEADLINE_WORDS.length - 1 ? ' ' : ''}
-              </span>
-            ))}
+      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 pt-24 pb-12">
+        <div className="mx-auto w-full max-w-2xl text-center">
+          <h1 className="animate-fade-up text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.08] bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
+            Understand any GitHub repo.
           </h1>
 
           <p
-            style={{ animationDelay: '120ms' }}
-            className="animate-fade-up mx-auto mt-6 max-w-xl text-sm sm:text-base text-zinc-400 leading-relaxed transition-colors duration-300 hover:text-zinc-200"
+            style={{ animationDelay: '90ms' }}
+            className="animate-fade-up mx-auto mt-4 text-sm sm:text-base text-zinc-400"
           >
-            Paste any public GitHub URL to map structure, dependencies, architecture, and query the codebase directly.
+            You may sign up to save analysis history
           </p>
 
-          <div
-            style={{ animationDelay: '220ms' }}
-            className="animate-fade-up mt-9 flex flex-wrap items-center justify-center gap-3"
+          <form
+            onSubmit={handleAnalyse}
+            style={{ animationDelay: '180ms' }}
+            className="animate-fade-up mx-auto mt-8 max-w-xl"
           >
-            <Link
-              to={user ? '/dashboard' : '/register'}
-              className="group inline-flex items-center gap-2 rounded-lg bg-gradient-to-b from-white to-zinc-200 px-5 py-2.5 text-sm font-medium text-zinc-950 shadow-[0_1px_20px_rgba(255,255,255,0.12)] hover:from-white hover:to-white hover:shadow-[0_1px_28px_rgba(255,255,255,0.22)] transition-all duration-200"
-            >
-              <span>{user ? 'Open Dashboard' : 'Start Analyzing'}</span>
-              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-            </Link>
+            <div className="liquid-glass flex flex-col sm:flex-row items-stretch sm:items-center gap-2 rounded-2xl p-2 transition-all duration-200 focus-within:border-white/[0.28]">
+              <div className="relative flex-1 flex items-center">
+                <FolderGit2 className="absolute left-3.5 h-4 w-4 text-zinc-400 pointer-events-none" />
+                <input
+                  type="text"
+                  required
+                  value={repoUrl}
+                  onChange={(e) => setRepoUrl(e.target.value)}
+                  placeholder="https://github.com/owner/repository"
+                  disabled={analyzing}
+                  aria-label="GitHub repository URL"
+                  className="w-full bg-transparent pl-10 pr-3 py-2.5 text-sm font-mono text-white placeholder-zinc-500 focus:outline-none disabled:opacity-60"
+                />
+              </div>
 
-            {!user && (
-              <Link
-                to="/login"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/[0.14] bg-gradient-to-b from-zinc-800/70 to-zinc-950/80 backdrop-blur-md px-5 py-2.5 text-sm font-medium text-zinc-200 hover:border-white/30 hover:text-white transition-all duration-200"
+              <button
+                type="submit"
+                disabled={analyzing || !repoUrl.trim()}
+                className="liquid-glass-btn group inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium text-white disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer shrink-0"
               >
-                Sign in
-              </Link>
+                {analyzing ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Analysing...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Analyse</span>
+                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  </>
+                )}
+              </button>
+            </div>
+
+            {error && (
+              <div className="mt-3 rounded-xl border border-red-500/25 bg-red-950/35 backdrop-blur-md px-4 py-2.5 text-xs text-red-300 text-left">
+                {error}
+              </div>
             )}
-          </div>
+
+            {user && (
+              <div className="mt-4 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setHistoryOpen(true)}
+                  className="liquid-glass-btn-subtle inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-zinc-300 hover:text-white cursor-pointer"
+                >
+                  <History className="h-3.5 w-3.5" />
+                  <span>Saved history</span>
+                </button>
+              </div>
+            )}
+          </form>
         </div>
       </main>
 
       <footer
-        style={{ animationDelay: '320ms' }}
+        style={{ animationDelay: '260ms' }}
         className="animate-fade-up px-4 sm:px-6 pb-10 pt-2"
       >
         <div className="mx-auto max-w-4xl text-center">
@@ -134,6 +179,10 @@ export function LandingPage() {
           </div>
         </div>
       </footer>
+
+      {user && (
+        <HistoryDrawer open={historyOpen} onClose={() => setHistoryOpen(false)} />
+      )}
     </div>
   );
 }

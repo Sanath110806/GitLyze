@@ -1,7 +1,7 @@
 import express from 'express';
 import { Analysis } from '../models/Analysis.js';
 import { ChatMessage } from '../models/ChatMessage.js';
-import { requireAuth } from '../middleware/auth.js';
+import { optionalAuth, requireAuth } from '../middleware/auth.js';
 import { AppError, asyncHandler } from '../utils/errors.js';
 import {
   fetchFileContent,
@@ -20,21 +20,38 @@ import { generateRepositoryInsights } from '../services/llmService.js';
 
 const router = express.Router();
 
-router.use(requireAuth);
+function buildOwnerScope(req) {
+  if (req.user) {
+    return { userId: req.user._id };
+  }
+  return { userId: null, guestId: req.guestId };
+}
+
+function buildReadFilter(req, id) {
+  if (req.user) {
+    return {
+      _id: id,
+      $or: [{ userId: req.user._id }, { userId: null, guestId: req.guestId }],
+    };
+  }
+  return { _id: id, userId: null, guestId: req.guestId };
+}
 
 /**
  * POST /api/analysis
- * Analyze a public GitHub repository (with per-user cache unless forceRefresh is true).
+ * Analyze a public GitHub repository (supports both guest sessions and signed-in users).
  */
 router.post(
   '/',
+  optionalAuth,
   asyncHandler(async (req, res) => {
     const { repositoryUrl, forceRefresh = false } = req.body || {};
     const { owner, repo, canonicalUrl } = parseGitHubUrl(repositoryUrl);
+    const ownerScope = buildOwnerScope(req);
 
     if (!forceRefresh) {
       const cached = await Analysis.findOne({
-        userId: req.user._id,
+        ...ownerScope,
         owner: new RegExp(`^${owner.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
         repositoryName: new RegExp(`^${repo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
       }).sort({ updatedAt: -1 });
@@ -57,7 +74,6 @@ router.post(
     const fileContentsMap = {};
     const contextSnippets = [];
 
-    // Fetch selected important files concurrently in small batches
     const batchSize = 6;
     for (let i = 0; i < importantPaths.length; i += batchSize) {
       const batch = importantPaths.slice(i, i + batchSize);
@@ -110,7 +126,8 @@ router.post(
     });
 
     const payload = {
-      userId: req.user._id,
+      userId: req.user ? req.user._id : null,
+      guestId: req.user ? null : req.guestId,
       repositoryUrl: metadata.repositoryUrl || canonicalUrl,
       owner: metadata.owner,
       repositoryName: metadata.repositoryName,
@@ -139,7 +156,7 @@ router.post(
     if (forceRefresh) {
       analysis = await Analysis.findOneAndUpdate(
         {
-          userId: req.user._id,
+          ...ownerScope,
           owner: metadata.owner,
           repositoryName: metadata.repositoryName,
         },
@@ -159,10 +176,11 @@ router.post(
 
 /**
  * GET /api/analysis
- * List authenticated user's analyses (summary view).
+ * List authenticated user's saved analysis history.
  */
 router.get(
   '/',
+  requireAuth,
   asyncHandler(async (req, res) => {
     const analyses = await Analysis.find({ userId: req.user._id })
       .select('-contextSnippets -folderStructure -architecture.nodes -architecture.edges')
@@ -174,16 +192,46 @@ router.get(
 );
 
 /**
- * GET /api/analysis/:id
- * Get full analysis details if owned by authenticated user.
+ * POST /api/analysis/:id/claim
+ * Save a guest analysis (and its chat messages) to the authenticated user's history.
  */
-router.get(
-  '/:id',
+router.post(
+  '/:id/claim',
+  requireAuth,
   asyncHandler(async (req, res) => {
     const analysis = await Analysis.findOne({
       _id: req.params.id,
-      userId: req.user._id,
+      $or: [{ userId: req.user._id }, { userId: null, guestId: req.guestId }],
     });
+
+    if (!analysis) {
+      throw new AppError('Analysis not found.', 404, 'ANALYSIS_NOT_FOUND');
+    }
+
+    if (!analysis.userId) {
+      analysis.userId = req.user._id;
+      analysis.guestId = null;
+      await analysis.save();
+
+      await ChatMessage.updateMany(
+        { analysisId: analysis._id, userId: null },
+        { $set: { userId: req.user._id, guestId: null } }
+      );
+    }
+
+    res.json({ analysis });
+  })
+);
+
+/**
+ * GET /api/analysis/:id
+ * Get full analysis details for the owning user or guest session.
+ */
+router.get(
+  '/:id',
+  optionalAuth,
+  asyncHandler(async (req, res) => {
+    const analysis = await Analysis.findOne(buildReadFilter(req, req.params.id));
 
     if (!analysis) {
       throw new AppError('Analysis not found.', 404, 'ANALYSIS_NOT_FOUND');
@@ -195,24 +243,19 @@ router.get(
 
 /**
  * DELETE /api/analysis/:id
- * Delete an analysis and its chat messages if owned by authenticated user.
+ * Delete an analysis and its chat messages if owned by the user or guest session.
  */
 router.delete(
   '/:id',
+  optionalAuth,
   asyncHandler(async (req, res) => {
-    const deleted = await Analysis.findOneAndDelete({
-      _id: req.params.id,
-      userId: req.user._id,
-    });
+    const deleted = await Analysis.findOneAndDelete(buildReadFilter(req, req.params.id));
 
     if (!deleted) {
       throw new AppError('Analysis not found.', 404, 'ANALYSIS_NOT_FOUND');
     }
 
-    await ChatMessage.deleteMany({
-      analysisId: deleted._id,
-      userId: req.user._id,
-    });
+    await ChatMessage.deleteMany({ analysisId: deleted._id });
 
     res.json({ message: 'Analysis deleted successfully.', id: deleted._id.toString() });
   })

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { GitBranch, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { GitLyzeLogo } from '../components/GitLyzeLogo';
 import { useAuth } from '../context/AuthContext';
 
 export function LoginPage() {
@@ -13,7 +14,7 @@ export function LoginPage() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const redirectTo = location.state?.from || '/dashboard';
+  const redirectTo = location.state?.from || '/';
   if (user) return <Navigate to={redirectTo} replace />;
 
   const handleSubmit = async (e) => {
@@ -33,18 +34,16 @@ export function LoginPage() {
   return (
     <div className="min-h-screen flex flex-col justify-center px-4 py-12">
       <div className="mx-auto w-full max-w-sm animate-fade-up">
-        <Link to="/" className="flex items-center justify-center gap-2 mb-8 group">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.16] bg-gradient-to-b from-zinc-800 to-zinc-950 text-white">
-            <GitBranch className="h-3.5 w-3.5" />
-          </div>
+        <Link to="/" className="flex items-center justify-center gap-2.5 mb-8 group">
+          <GitLyzeLogo className="h-7 w-7 transition-transform duration-200 group-hover:scale-105" />
           <span className="text-base font-semibold tracking-tight text-white">GitLyze</span>
         </Link>
 
-        <div className="rounded-xl border border-white/[0.12] bg-gradient-to-b from-[#17171d]/95 to-[#0e0e12]/95 p-6 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+        <div className="liquid-glass rounded-2xl p-6">
           <h1 className="text-base font-medium text-white">Sign in</h1>
 
           {error && (
-            <div className="mt-4 rounded-md border border-red-500/20 bg-red-950/30 px-3 py-2 text-xs text-red-300">
+            <div className="mt-4 rounded-xl border border-red-500/20 bg-red-950/30 px-3 py-2 text-xs text-red-300">
               {error}
             </div>
           )}
@@ -58,7 +57,7 @@ export function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="alex@example.com"
-                className="w-full rounded-md border border-white/[0.12] bg-[#0a0a0d] px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-white/35 focus:outline-none"
+                className="w-full rounded-xl border border-white/[0.12] bg-white/[0.04] px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-white/35 focus:outline-none"
               />
             </div>
 
@@ -70,14 +69,14 @@ export function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-md border border-white/[0.12] bg-[#0a0a0d] px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-white/35 focus:outline-none"
+                className="w-full rounded-xl border border-white/[0.12] bg-white/[0.04] px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-white/35 focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full flex items-center justify-center gap-2 rounded-md bg-gradient-to-b from-white to-zinc-200 px-4 py-2 text-sm font-medium text-zinc-950 hover:from-white hover:to-white disabled:opacity-50 transition-all cursor-pointer"
+              className="liquid-glass-btn w-full flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50 cursor-pointer"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>{submitting ? 'Signing in...' : 'Sign in'}</span>
@@ -88,7 +87,7 @@ export function LoginPage() {
         <p className="mt-4 text-center text-xs text-zinc-400">
           Don&apos;t have an account?{' '}
           <Link to="/register" className="text-white hover:underline">
-            Register
+            Sign up
           </Link>
         </p>
       </div>

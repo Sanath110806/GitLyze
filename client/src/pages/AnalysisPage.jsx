@@ -11,6 +11,7 @@ import {
   FolderTree as FolderTreeIcon,
   GitBranch,
   GitFork,
+  History,
   Layers,
   Lightbulb,
   Loader2,
@@ -21,13 +22,17 @@ import {
   ShieldCheck,
   Star,
   Trash2,
+  UserPlus,
 } from 'lucide-react';
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { analysisApi } from '../api/client';
 import { ArchitectureGraph } from '../components/ArchitectureGraph';
+import { AuthModal } from '../components/AuthModal';
 import { ChatPanel } from '../components/ChatPanel';
 import { FolderTree } from '../components/FolderTree';
+import { HistoryDrawer } from '../components/HistoryDrawer';
 import { Navbar } from '../components/Navbar';
+import { useAuth } from '../context/AuthContext';
 
 const LANG_SHADES = ['#f4f4f5', '#d4d4d8', '#a1a1aa', '#71717a', '#52525b', '#3f3f46'];
 
@@ -39,12 +44,10 @@ const TABS = [
   { id: 'chat', label: 'Assistant', icon: Bot },
 ];
 
-const CARD_SURFACE =
-  'rounded-xl border border-white/[0.1] bg-gradient-to-b from-[#16161b]/90 to-[#0e0e12]/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-sm';
-
 export function AnalysisPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [analysis, setAnalysis] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -53,11 +56,15 @@ export function AnalysisPage() {
   const [depFilter, setDepFilter] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError('');
+    setJustSaved(false);
 
     analysisApi
       .getById(id)
@@ -95,7 +102,7 @@ export function AnalysisPage() {
     setDeleting(true);
     try {
       await analysisApi.remove(analysis._id);
-      navigate('/dashboard');
+      navigate('/');
     } catch (err) {
       setError(err.message || 'Failed to delete analysis.');
       setDeleting(false);
@@ -118,7 +125,7 @@ export function AnalysisPage() {
     return (
       <div className="min-h-screen text-zinc-100">
         <Navbar />
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-24 flex items-center justify-center gap-3 text-xs font-mono text-zinc-400">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-32 pb-20 flex items-center justify-center gap-3 text-xs font-mono text-zinc-400">
           <Loader2 className="h-4 w-4 animate-spin text-white" />
           Loading repository analysis...
         </div>
@@ -130,12 +137,12 @@ export function AnalysisPage() {
     return (
       <div className="min-h-screen text-zinc-100">
         <Navbar />
-        <div className="mx-auto max-w-3xl px-4 sm:px-6 py-16 space-y-4">
-          <Link to="/dashboard" className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 pt-28 pb-16 space-y-4">
+          <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors">
             <ArrowLeft className="h-3.5 w-3.5" />
-            Dashboard
+            <span>Back</span>
           </Link>
-          <div className="rounded-xl border border-red-500/20 bg-red-950/30 p-6 text-sm text-red-300">{error}</div>
+          <div className="liquid-glass rounded-2xl border-red-500/25 bg-red-950/30 p-6 text-sm text-red-300">{error}</div>
         </div>
       </div>
     );
@@ -158,16 +165,16 @@ export function AnalysisPage() {
     <div className="min-h-screen text-zinc-100">
       <Navbar />
 
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-8 space-y-6">
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 pt-24 pb-12 space-y-6">
         {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 animate-fade-up">
           <div className="space-y-2 min-w-0">
             <Link
-              to="/dashboard"
+              to="/"
               className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors"
             >
               <ArrowLeft className="h-3 w-3" />
-              <span>Dashboard</span>
+              <span>Analyse another repo</span>
             </Link>
 
             <div className="flex flex-wrap items-center gap-2.5">
@@ -175,7 +182,7 @@ export function AnalysisPage() {
                 <span className="text-zinc-400">{analysis.owner}/</span>
                 {analysis.repositoryName}
               </h1>
-              <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.12] bg-zinc-900/90 px-2 py-0.5 text-[11px] font-mono text-zinc-300">
+              <span className="inline-flex items-center gap-1 rounded-full border border-white/[0.14] bg-white/[0.05] px-2.5 py-0.5 text-[11px] font-mono text-zinc-300">
                 <GitBranch className="h-3 w-3 text-zinc-400" />
                 {analysis.defaultBranch}
               </span>
@@ -191,14 +198,14 @@ export function AnalysisPage() {
               href={analysis.repositoryUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.12] bg-gradient-to-b from-zinc-800/80 to-zinc-950/90 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:border-white/25 hover:text-white transition-colors"
+              className="liquid-glass-btn-subtle inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-zinc-200 hover:text-white"
             >
               <span>GitHub</span>
               <ExternalLink className="h-3 w-3" />
             </a>
             <Link
               to={`/analysis/${analysis._id}/chat`}
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.12] bg-gradient-to-b from-zinc-800/80 to-zinc-950/90 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:border-white/25 hover:text-white transition-colors"
+              className="liquid-glass-btn-subtle inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-zinc-200 hover:text-white"
             >
               <Maximize2 className="h-3 w-3" />
               <span>Full Chat</span>
@@ -207,31 +214,54 @@ export function AnalysisPage() {
               type="button"
               onClick={handleReanalyze}
               disabled={refreshing}
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.12] bg-gradient-to-b from-zinc-800/80 to-zinc-950/90 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:border-white/25 hover:text-white disabled:opacity-50 transition-colors cursor-pointer"
+              className="liquid-glass-btn-subtle inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-zinc-200 hover:text-white disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw className={`h-3 w-3 ${refreshing ? 'animate-spin' : ''}`} />
-              <span>{refreshing ? 'Refreshing' : 'Re-analyze'}</span>
+              <span>{refreshing ? 'Refreshing' : 'Re-analyse'}</span>
             </button>
             <button
               type="button"
               onClick={handleDelete}
               disabled={deleting}
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.12] bg-gradient-to-b from-zinc-800/80 to-zinc-950/90 px-3 py-1.5 text-xs font-medium text-zinc-400 hover:border-red-500/35 hover:text-red-400 disabled:opacity-50 transition-colors cursor-pointer"
+              className="liquid-glass-btn-subtle inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-zinc-400 hover:border-red-500/35 hover:text-red-400 disabled:opacity-50 cursor-pointer"
             >
               <Trash2 className="h-3 w-3" />
               <span>Delete</span>
             </button>
+
+            {user ? (
+              <button
+                type="button"
+                onClick={() => setHistoryOpen(true)}
+                className="liquid-glass-btn inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-medium text-white cursor-pointer"
+              >
+                <History className="h-3.5 w-3.5" />
+                <span>{justSaved ? 'Saved · History' : 'History'}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAuthOpen(true)}
+                className="liquid-glass-btn inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-medium text-white cursor-pointer"
+              >
+                <UserPlus className="h-3.5 w-3.5" />
+                <span>Sign up</span>
+              </button>
+            )}
           </div>
         </div>
 
         {error && (
-          <div className="rounded-lg border border-red-500/20 bg-red-950/30 px-4 py-2.5 text-xs text-red-300">
+          <div className="rounded-xl border border-red-500/25 bg-red-950/35 px-4 py-2.5 text-xs text-red-300">
             {error}
           </div>
         )}
 
         {/* Unified Metric Strip */}
-        <div className={`${CARD_SURFACE} grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08] overflow-hidden`}>
+        <div
+          style={{ animationDelay: '70ms' }}
+          className="liquid-glass animate-fade-up grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08] rounded-2xl overflow-hidden"
+        >
           <div className="px-4 py-3">
             <div className="text-[11px] text-zinc-400">Language</div>
             <div className="mt-1 text-sm font-medium text-white truncate">
@@ -278,7 +308,7 @@ export function AnalysisPage() {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-1 overflow-x-auto border-b border-white/[0.1]">
+        <div className="flex items-center gap-1.5 overflow-x-auto border-b border-white/[0.1] pb-2">
           {TABS.map(({ id: tabId, label, icon: Icon }) => {
             const active = activeTab === tabId;
             return (
@@ -286,21 +316,21 @@ export function AnalysisPage() {
                 key={tabId}
                 type="button"
                 onClick={() => setActiveTab(tabId)}
-                className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium whitespace-nowrap transition-all duration-200 cursor-pointer ${
                   active
-                    ? 'border-white text-white'
-                    : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                    ? 'bg-white/[0.14] text-white border border-white/[0.22] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
+                    : 'text-zinc-400 hover:text-white hover:bg-white/[0.06] border border-transparent'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
                 <span>{label}</span>
                 {tabId === 'structure' && (
-                  <span className="rounded bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-mono text-zinc-300 tabular-nums">
+                  <span className="rounded-full bg-white/[0.1] px-1.5 py-0.5 text-[10px] font-mono text-zinc-300 tabular-nums">
                     {analysis.fileCount}
                   </span>
                 )}
                 {tabId === 'quality' && (
-                  <span className="rounded bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-mono text-zinc-300 tabular-nums">
+                  <span className="rounded-full bg-white/[0.1] px-1.5 py-0.5 text-[10px] font-mono text-zinc-300 tabular-nums">
                     {healthScore}
                   </span>
                 )}
@@ -311,15 +341,15 @@ export function AnalysisPage() {
 
         {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <div className="space-y-5">
+          <div key="overview" className="animate-panel-enter space-y-5">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               {/* Left column: Architecture & Key Modules */}
-              <div className={`lg:col-span-8 ${CARD_SURFACE} p-5 space-y-5`}>
+              <div className="lg:col-span-8 liquid-glass rounded-2xl p-5 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-sm font-medium text-white">Architecture</h2>
                   <div className="flex items-center gap-2.5">
                     {analysis.architecture?.pattern && (
-                      <span className="rounded-md border border-white/[0.12] bg-zinc-900/90 px-2 py-0.5 text-[11px] font-mono text-zinc-200">
+                      <span className="rounded-full border border-white/[0.14] bg-white/[0.05] px-2.5 py-0.5 text-[11px] font-mono text-zinc-200">
                         {analysis.architecture.pattern}
                       </span>
                     )}
@@ -345,7 +375,7 @@ export function AnalysisPage() {
                       {analysis.architecture.entryPoints.map((ep) => (
                         <span
                           key={ep}
-                          className="rounded-md border border-white/[0.1] bg-[#0b0b0f] px-2.5 py-1 text-xs font-mono text-zinc-200"
+                          className="rounded-lg border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 text-xs font-mono text-zinc-200"
                         >
                           {ep}
                         </span>
@@ -361,7 +391,7 @@ export function AnalysisPage() {
                       {analysis.architecture.keyModules.map((mod) => (
                         <div
                           key={mod.path}
-                          className="rounded-lg border border-white/[0.08] bg-gradient-to-b from-zinc-900/70 to-[#0b0b0f] p-3 hover:border-white/[0.18] transition-colors"
+                          className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3 hover:border-white/[0.18] hover:bg-white/[0.05] transition-all duration-150"
                         >
                           <div className="text-xs font-mono text-zinc-100 truncate">{mod.path}</div>
                           <div className="mt-1 text-xs text-zinc-400 leading-relaxed">{mod.responsibility}</div>
@@ -374,14 +404,14 @@ export function AnalysisPage() {
 
               {/* Right column: Languages + Health Snapshot */}
               <div className="lg:col-span-4 space-y-5">
-                <div className={`${CARD_SURFACE} p-5 space-y-4`}>
+                <div className="liquid-glass rounded-2xl p-5 space-y-4">
                   <h2 className="text-sm font-medium text-white">Languages</h2>
 
                   {languages.length === 0 ? (
                     <p className="text-xs text-zinc-400 py-6 text-center">No language data reported.</p>
                   ) : (
                     <>
-                      <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-zinc-900 gap-px">
+                      <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06] gap-px">
                         {languages.map((lang, idx) => (
                           <div
                             key={lang.name}
@@ -409,15 +439,15 @@ export function AnalysisPage() {
                             <Tooltip
                               cursor={{ fill: 'rgba(255,255,255,0.04)' }}
                               contentStyle={{
-                                backgroundColor: '#111116',
+                                backgroundColor: 'rgba(18, 18, 24, 0.9)',
                                 borderColor: 'rgba(255,255,255,0.14)',
                                 fontSize: '12px',
-                                borderRadius: '8px',
+                                borderRadius: '10px',
                                 color: '#f4f4f5',
                               }}
                               formatter={(val) => [`${val}%`, 'Share']}
                             />
-                            <Bar dataKey="percentage" radius={[0, 3, 3, 0]} barSize={12}>
+                            <Bar dataKey="percentage" radius={[0, 4, 4, 0]} barSize={12}>
                               {languages.map((entry, idx) => (
                                 <Cell key={entry.name} fill={LANG_SHADES[idx % LANG_SHADES.length]} />
                               ))}
@@ -440,7 +470,7 @@ export function AnalysisPage() {
                 </div>
 
                 {/* Health Snapshot */}
-                <div className={`${CARD_SURFACE} p-5 space-y-4`}>
+                <div className="liquid-glass rounded-2xl p-5 space-y-4">
                   <div className="flex items-center justify-between">
                     <h2 className="text-sm font-medium text-white">Code Health</h2>
                     <button
@@ -460,7 +490,7 @@ export function AnalysisPage() {
                     </div>
                     <div className="h-1.5 w-full rounded-full bg-white/[0.1] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-zinc-300 to-white transition-all"
+                        className="h-full rounded-full bg-white/85 transition-all duration-500"
                         style={{ width: `${Math.min(100, Math.max(0, healthScore))}%` }}
                       />
                     </div>
@@ -470,10 +500,10 @@ export function AnalysisPage() {
                     {signalItems.map(([label, present]) => (
                       <div
                         key={label}
-                        className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 ${
+                        className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 ${
                           present
-                            ? 'border-white/[0.16] bg-white/[0.06] text-zinc-100'
-                            : 'border-white/[0.06] bg-[#0b0b0f] text-zinc-500'
+                            ? 'border-white/[0.16] bg-white/[0.07] text-zinc-100'
+                            : 'border-white/[0.06] bg-white/[0.02] text-zinc-500'
                         }`}
                       >
                         {present ? (
@@ -490,7 +520,7 @@ export function AnalysisPage() {
             </div>
 
             {/* Dependencies Table */}
-            <div className={`${CARD_SURFACE} overflow-hidden`}>
+            <div className="liquid-glass rounded-2xl overflow-hidden">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-3.5">
                 <div className="flex items-center gap-2">
                   <Package className="h-4 w-4 text-zinc-400" />
@@ -505,7 +535,7 @@ export function AnalysisPage() {
                     value={depFilter}
                     onChange={(e) => setDepFilter(e.target.value)}
                     placeholder="Filter dependencies..."
-                    className="w-full sm:w-64 rounded-md border border-white/[0.1] bg-[#09090c] px-3 py-1.5 text-xs text-zinc-200 placeholder-zinc-500 focus:border-white/30 focus:outline-none"
+                    className="w-full sm:w-64 rounded-xl border border-white/[0.12] bg-white/[0.04] px-3 py-1.5 text-xs text-zinc-200 placeholder-zinc-500 focus:border-white/30 focus:outline-none"
                   />
                 )}
               </div>
@@ -519,7 +549,7 @@ export function AnalysisPage() {
               ) : (
                 <div className="overflow-x-auto max-h-80">
                   <table className="w-full text-left text-xs">
-                    <thead className="sticky top-0 bg-[#101015] border-b border-white/[0.08] text-zinc-400 font-mono">
+                    <thead className="sticky top-0 bg-[#101016]/90 backdrop-blur-md border-b border-white/[0.08] text-zinc-400 font-mono">
                       <tr>
                         <th className="px-5 py-2.5 font-medium">Package</th>
                         <th className="px-5 py-2.5 font-medium">Version</th>
@@ -533,7 +563,7 @@ export function AnalysisPage() {
                           <td className="px-5 py-2 text-zinc-100">{dep.name}</td>
                           <td className="px-5 py-2 text-zinc-300">{dep.version || '—'}</td>
                           <td className="px-5 py-2">
-                            <span className="rounded border border-white/[0.1] bg-[#0b0b0f] px-1.5 py-0.5 text-[10px] text-zinc-300">
+                            <span className="rounded-md border border-white/[0.1] bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-zinc-300">
                               {dep.kind}
                             </span>
                           </td>
@@ -550,27 +580,31 @@ export function AnalysisPage() {
 
         {/* Architecture Tab */}
         {activeTab === 'architecture' && (
-          <ArchitectureGraph
-            initialNodes={analysis.architecture?.nodes || []}
-            initialEdges={analysis.architecture?.edges || []}
-            pattern={analysis.architecture?.pattern}
-          />
+          <div key="architecture" className="animate-panel-enter">
+            <ArchitectureGraph
+              initialNodes={analysis.architecture?.nodes || []}
+              initialEdges={analysis.architecture?.edges || []}
+              pattern={analysis.architecture?.pattern}
+            />
+          </div>
         )}
 
         {/* Files Tab */}
         {activeTab === 'structure' && (
-          <FolderTree
-            root={analysis.folderStructure}
-            fileCount={analysis.fileCount}
-            directoryCount={analysis.directoryCount}
-            truncated={analysis.treeTruncated}
-          />
+          <div key="structure" className="animate-panel-enter">
+            <FolderTree
+              root={analysis.folderStructure}
+              fileCount={analysis.fileCount}
+              directoryCount={analysis.directoryCount}
+              truncated={analysis.treeTruncated}
+            />
+          </div>
         )}
 
         {/* Quality Tab */}
         {activeTab === 'quality' && (
-          <div className="space-y-5">
-            <div className={`${CARD_SURFACE} p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-5`}>
+          <div key="quality" className="animate-panel-enter space-y-5">
+            <div className="liquid-glass rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
               <div className="space-y-1.5 max-w-2xl">
                 <div className="flex items-baseline gap-2">
                   <span className="text-3xl font-semibold text-white font-mono tabular-nums">{healthScore}</span>
@@ -583,10 +617,10 @@ export function AnalysisPage() {
                 {signalItems.map(([label, present]) => (
                   <div
                     key={label}
-                    className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 ${
+                    className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 ${
                       present
-                        ? 'border-white/[0.16] bg-white/[0.06] text-white'
-                        : 'border-white/[0.08] bg-[#0b0b0f] text-zinc-500'
+                        ? 'border-white/[0.16] bg-white/[0.07] text-white'
+                        : 'border-white/[0.08] bg-white/[0.02] text-zinc-500'
                     }`}
                   >
                     {present ? (
@@ -601,42 +635,42 @@ export function AnalysisPage() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div className={`${CARD_SURFACE} p-5 space-y-3`}>
+              <div className="liquid-glass rounded-2xl p-5 space-y-3">
                 <div className="flex items-center gap-2 text-sm font-medium text-white">
                   <ShieldCheck className="h-4 w-4 text-zinc-300" />
                   <span>Strengths</span>
                 </div>
                 <ul className="space-y-2 text-xs leading-relaxed text-zinc-300">
                   {(analysis.codeHealth?.strengths || []).map((item, i) => (
-                    <li key={i} className="rounded-lg bg-[#0b0b0f] border border-white/[0.08] p-3">
+                    <li key={i} className="rounded-xl bg-white/[0.03] border border-white/[0.08] p-3">
                       {item}
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className={`${CARD_SURFACE} p-5 space-y-3`}>
+              <div className="liquid-glass rounded-2xl p-5 space-y-3">
                 <div className="flex items-center gap-2 text-sm font-medium text-white">
                   <AlertTriangle className="h-4 w-4 text-zinc-300" />
                   <span>Observations</span>
                 </div>
                 <ul className="space-y-2 text-xs leading-relaxed text-zinc-300">
                   {(analysis.codeHealth?.observations || []).map((item, i) => (
-                    <li key={i} className="rounded-lg bg-[#0b0b0f] border border-white/[0.08] p-3">
+                    <li key={i} className="rounded-xl bg-white/[0.03] border border-white/[0.08] p-3">
                       {item}
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className={`${CARD_SURFACE} p-5 space-y-3`}>
+              <div className="liquid-glass rounded-2xl p-5 space-y-3">
                 <div className="flex items-center gap-2 text-sm font-medium text-white">
                   <Lightbulb className="h-4 w-4 text-zinc-300" />
                   <span>Improvements</span>
                 </div>
                 <ul className="space-y-2 text-xs leading-relaxed text-zinc-300">
                   {(analysis.codeHealth?.improvements || []).map((item, i) => (
-                    <li key={i} className="rounded-lg bg-[#0b0b0f] border border-white/[0.08] p-3">
+                    <li key={i} className="rounded-xl bg-white/[0.03] border border-white/[0.08] p-3">
                       {item}
                     </li>
                   ))}
@@ -647,8 +681,27 @@ export function AnalysisPage() {
         )}
 
         {/* AI Assistant Tab */}
-        {activeTab === 'chat' && <ChatPanel analysisId={analysis._id} repoLabel={repoFullName} />}
+        {activeTab === 'chat' && (
+          <div key="chat" className="animate-panel-enter">
+            <ChatPanel analysisId={analysis._id} repoLabel={repoFullName} />
+          </div>
+        )}
       </main>
+
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        analysisId={analysis._id}
+        onAuthenticated={() => setJustSaved(true)}
+      />
+
+      {user && (
+        <HistoryDrawer
+          open={historyOpen}
+          onClose={() => setHistoryOpen(false)}
+          activeId={analysis._id}
+        />
+      )}
     </div>
   );
 }

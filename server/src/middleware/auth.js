@@ -9,6 +9,15 @@ export function signAuthToken(userId) {
   });
 }
 
+function resolveGuestId(req) {
+  const raw = req.headers['x-guest-id'];
+  if (typeof raw === 'string') {
+    const clean = raw.trim().slice(0, 80);
+    if (/^[a-zA-Z0-9_-]{8,80}$/.test(clean)) return clean;
+  }
+  return 'guest-default';
+}
+
 export const requireAuth = asyncHandler(async (req, _res, next) => {
   const authHeader = req.headers.authorization || '';
   if (!authHeader.startsWith('Bearer ')) {
@@ -33,5 +42,31 @@ export const requireAuth = asyncHandler(async (req, _res, next) => {
   }
 
   req.user = user;
+  req.guestId = resolveGuestId(req);
   next();
+});
+
+export const optionalAuth = asyncHandler(async (req, _res, next) => {
+  req.guestId = resolveGuestId(req);
+  const authHeader = req.headers.authorization || '';
+  if (!authHeader.startsWith('Bearer ')) {
+    req.user = null;
+    return next();
+  }
+
+  const token = authHeader.slice(7).trim();
+  if (!token) {
+    req.user = null;
+    return next();
+  }
+
+  try {
+    const payload = jwt.verify(token, env.jwtSecret);
+    const user = await User.findById(payload.sub);
+    req.user = user || null;
+  } catch {
+    req.user = null;
+  }
+
+  return next();
 });

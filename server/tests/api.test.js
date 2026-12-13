@@ -279,4 +279,52 @@ describe('GitLyze Backend API & Services', () => {
     const remainingChats = await ChatMessage.countDocuments({ analysisId: analysis._id });
     assert.equal(remainingChats, 0);
   });
+
+  it('allows guest analysis and chat without login, then claims into user history on signup', async () => {
+    const guestId = 'guest-session-12345';
+
+    const guestAnalyze = await request(app)
+      .post('/api/analysis')
+      .set('x-guest-id', guestId)
+      .send({ repositoryUrl: 'https://github.com/octocat/sample-app' });
+
+    assert.equal(guestAnalyze.status, 201);
+    const analysisId = guestAnalyze.body.analysis._id;
+    assert.equal(guestAnalyze.body.analysis.userId, null);
+
+    // Other guests cannot access this guest analysis
+    const otherGuestGet = await request(app)
+      .get(`/api/analysis/${analysisId}`)
+      .set('x-guest-id', 'guest-session-99999');
+    assert.equal(otherGuestGet.status, 404);
+
+    // Guest can chat without logging in
+    const guestChat = await request(app)
+      .post(`/api/chat/${analysisId}`)
+      .set('x-guest-id', guestId)
+      .send({ message: 'Where is auth handled?' });
+    assert.equal(guestChat.status, 201);
+
+    // Sign up and claim analysis into user history
+    const signup = await request(app).post('/api/auth/register').send({
+      name: 'Grace Hopper',
+      email: 'grace@example.com',
+      password: 'password123',
+    });
+    assert.equal(signup.status, 201);
+
+    const claimRes = await request(app)
+      .post(`/api/analysis/${analysisId}/claim`)
+      .set('Authorization', `Bearer ${signup.body.token}`)
+      .set('x-guest-id', guestId);
+    assert.equal(claimRes.status, 200);
+    assert.ok(claimRes.body.analysis.userId);
+
+    const listRes = await request(app)
+      .get('/api/analysis')
+      .set('Authorization', `Bearer ${signup.body.token}`);
+    assert.equal(listRes.status, 200);
+    assert.equal(listRes.body.analyses.length, 1);
+    assert.equal(listRes.body.analyses[0]._id, analysisId);
+  });
 });

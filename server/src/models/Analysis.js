@@ -34,7 +34,13 @@ const analysisSchema = new mongoose.Schema(
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      required: true,
+      required: false,
+      default: null,
+      index: true,
+    },
+    guestId: {
+      type: String,
+      default: null,
       index: true,
     },
     repositoryUrl: {
@@ -151,8 +157,9 @@ const analysisSchema = new mongoose.Schema(
   }
 );
 
-// Fast lookup for per-user repo cache
+// Fast lookup for per-user and guest repo cache
 analysisSchema.index({ userId: 1, owner: 1, repositoryName: 1 });
+analysisSchema.index({ guestId: 1, owner: 1, repositoryName: 1 });
 analysisSchema.index({ userId: 1, createdAt: -1 });
 
 export const Analysis = mongoose.model('Analysis', analysisSchema);

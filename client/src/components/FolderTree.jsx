@@ -33,7 +33,7 @@ function TreeNode({ node, depth, query }) {
       <div
         onClick={() => isDir && setOpen((prev) => !prev)}
         style={{ paddingLeft: `${depth * 14 + 8}px` }}
-        className={`flex items-center justify-between rounded-md px-2 py-1 text-xs font-mono transition-colors ${
+        className={`flex items-center justify-between rounded-lg px-2 py-1 text-xs font-mono transition-colors ${
           isDir ? 'cursor-pointer hover:bg-white/[0.06] text-zinc-200' : 'text-zinc-400 hover:bg-white/[0.04]'
         }`}
       >
@@ -81,21 +81,21 @@ export function FolderTree({ root, fileCount, directoryCount, truncated }) {
 
   if (!root || !Array.isArray(root.children) || root.children.length === 0) {
     return (
-      <div className="rounded-xl border border-white/[0.1] bg-gradient-to-b from-[#16161b]/90 to-[#0e0e12]/95 p-6 text-sm text-zinc-400">
+      <div className="liquid-glass rounded-2xl p-6 text-sm text-zinc-400">
         No folder hierarchy available for this repository.
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border border-white/[0.1] bg-gradient-to-b from-[#16161b]/90 to-[#0e0e12]/95 overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+    <div className="liquid-glass rounded-2xl overflow-hidden">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] px-4 py-3">
         <div className="flex items-center gap-2.5 text-xs text-zinc-400 font-mono tabular-nums">
           <span>{directoryCount} directories</span>
           <span className="text-zinc-600">·</span>
           <span>{fileCount} files</span>
           {truncated && (
-            <span className="rounded border border-white/[0.12] bg-white/[0.05] px-1.5 py-0.5 text-[10px] text-zinc-300">
+            <span className="rounded-md border border-white/[0.12] bg-white/[0.05] px-1.5 py-0.5 text-[10px] text-zinc-300">
               capped
             </span>
           )}
@@ -108,7 +108,7 @@ export function FolderTree({ root, fileCount, directoryCount, truncated }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter files..."
-            className="w-full rounded-md border border-white/[0.1] bg-[#09090c] pl-8 pr-3 py-1.5 text-xs text-zinc-200 placeholder-zinc-500 focus:border-white/30 focus:outline-none"
+            className="w-full rounded-xl border border-white/[0.1] bg-white/[0.04] pl-8 pr-3 py-1.5 text-xs text-zinc-200 placeholder-zinc-500 focus:border-white/30 focus:outline-none"
           />
         </div>
       </div>

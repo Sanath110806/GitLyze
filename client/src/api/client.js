@@ -1,5 +1,6 @@
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 const TOKEN_KEY = 'gitlyze_token';
+const GUEST_KEY = 'gitlyze_guest_id';
 
 export function getStoredToken() {
   return localStorage.getItem(TOKEN_KEY);
@@ -13,10 +14,23 @@ export function setStoredToken(token) {
   }
 }
 
+export function getGuestId() {
+  let id = localStorage.getItem(GUEST_KEY);
+  if (!id || !/^[a-zA-Z0-9_-]{8,80}$/.test(id)) {
+    id =
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? `g-${crypto.randomUUID()}`
+        : `g-${Math.random().toString(36).slice(2)}-${Date.now()}`;
+    localStorage.setItem(GUEST_KEY, id);
+  }
+  return id;
+}
+
 async function request(path, options = {}) {
   const token = getStoredToken();
   const headers = {
     'Content-Type': 'application/json',
+    'x-guest-id': getGuestId(),
     ...(options.headers || {}),
   };
 
@@ -44,7 +58,6 @@ export const authApi = {
   register: (payload) => request('/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
   login: (payload) => request('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
   me: () => request('/auth/me'),
-  updateProfile: (payload) => request('/auth/me', { method: 'PATCH', body: JSON.stringify(payload) }),
 };
 
 export const analysisApi = {
@@ -55,6 +68,7 @@ export const analysisApi = {
     }),
   list: () => request('/analysis'),
   getById: (id) => request(`/analysis/${encodeURIComponent(id)}`),
+  claim: (id) => request(`/analysis/${encodeURIComponent(id)}/claim`, { method: 'POST' }),
   remove: (id) => request(`/analysis/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 };
 
