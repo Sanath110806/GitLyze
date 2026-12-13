@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Background,
   Controls,
@@ -156,61 +157,59 @@ function ArchitectureGraphInner({ initialNodes = [], initialEdges = [], pattern 
   const runFitView = useCallback(() => {
     setTimeout(() => {
       fitView({ padding: 0.2, duration: 220 });
-    }, 60);
+    }, 80);
   }, [fitView]);
 
-  const toggleFullscreen = useCallback(async () => {
-    if (!isFullscreen) {
-      setIsFullscreen(true);
-      try {
-        if (containerRef.current?.requestFullscreen && !document.fullscreenElement) {
-          await containerRef.current.requestFullscreen();
-        }
-      } catch {
-        // Fallback to fixed viewport fullscreen if native Fullscreen API is unavailable
+  const enterFullscreen = useCallback(() => {
+    setIsFullscreen(true);
+    runFitView();
+  }, [runFitView]);
+
+  const exitFullscreen = useCallback(async () => {
+    setIsFullscreen(false);
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
       }
-      runFitView();
-    } else {
-      setIsFullscreen(false);
-      try {
-        if (document.fullscreenElement) {
-          await document.exitFullscreen();
-        }
-      } catch {
-        // Ignore
-      }
-      runFitView();
+    } catch {
+      // Ignore fullscreen exit errors
     }
-  }, [isFullscreen, runFitView]);
+    runFitView();
+  }, [runFitView]);
+
+  const toggleFullscreen = useCallback(() => {
+    if (!isFullscreen) {
+      enterFullscreen();
+    } else {
+      exitFullscreen();
+    }
+  }, [isFullscreen, enterFullscreen, exitFullscreen]);
 
   useEffect(() => {
-    const onFullscreenChange = () => {
-      if (!document.fullscreenElement) {
-        setIsFullscreen((prev) => {
-          if (prev) runFitView();
-          return false;
-        });
-      }
+    if (!isFullscreen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
     };
+  }, [isFullscreen]);
 
+  useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         if (isFullscreen) {
-          setIsFullscreen(false);
-          runFitView();
+          exitFullscreen();
         } else if (selectedNodeId) {
           setSelectedNodeId(null);
         }
       }
     };
 
-    document.addEventListener('fullscreenchange', onFullscreenChange);
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.removeEventListener('fullscreenchange', onFullscreenChange);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [isFullscreen, selectedNodeId, runFitView]);
+  }, [isFullscreen, selectedNodeId, exitFullscreen]);
 
   if (!initialNodes || initialNodes.length === 0) {
     return (
@@ -220,12 +219,12 @@ function ArchitectureGraphInner({ initialNodes = [], initialEdges = [], pattern 
     );
   }
 
-  return (
+  const graphContent = (
     <div
       ref={containerRef}
       className={
         isFullscreen
-          ? 'fixed inset-0 z-50 flex flex-col bg-[#0c0c10]'
+          ? 'fixed inset-0 z-50 flex flex-col h-dvh w-screen bg-[#0c0c10]'
           : 'liquid-glass relative rounded-2xl overflow-hidden bg-[#0c0c10]/80'
       }
     >
@@ -268,7 +267,10 @@ function ArchitectureGraphInner({ initialNodes = [], initialEdges = [], pattern 
       </div>
 
       {/* Canvas */}
-      <div className={isFullscreen ? 'relative flex-1 w-full' : 'relative h-[560px] w-full'}>
+      <div
+        className={isFullscreen ? 'relative flex-1 min-h-0 w-full' : 'relative w-full'}
+        style={{ height: isFullscreen ? 'calc(100dvh - 45px)' : '560px' }}
+      >
         <ReactFlow
           nodes={displayNodes}
           edges={displayEdges}
@@ -327,6 +329,7 @@ function ArchitectureGraphInner({ initialNodes = [], initialEdges = [], pattern 
               {isPinnedView && (
                 <button
                   type="button"
+                  aria-label="Close node inspector"
                   onClick={() => setSelectedNodeId(null)}
                   className="rounded-full p-1 text-zinc-400 hover:bg-white/[0.1] hover:text-white transition-colors cursor-pointer shrink-0"
                 >
@@ -401,6 +404,12 @@ function ArchitectureGraphInner({ initialNodes = [], initialEdges = [], pattern 
       </div>
     </div>
   );
+
+  if (isFullscreen && typeof document !== 'undefined') {
+    return createPortal(graphContent, document.body);
+  }
+
+  return graphContent;
 }
 
 export function ArchitectureGraph(props) {

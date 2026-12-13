@@ -154,7 +154,7 @@ export function ChatPanel({ analysisId, repoLabel, fullHeight = false }) {
                 }`}
               >
                 {msg.role === 'assistant' ? (
-                  <div className="prose prose-invert prose-sm max-w-none prose-p:my-1.5 prose-pre:bg-black/40 prose-pre:border prose-pre:border-white/[0.1] prose-code:text-zinc-100 prose-code:font-mono prose-code:text-xs">
+                  <div className="markdown-body text-sm leading-relaxed text-zinc-200">
                     <ReactMarkdown>{msg.message}</ReactMarkdown>
                   </div>
                 ) : (
@@ -215,12 +215,14 @@ export function ChatPanel({ analysisId, repoLabel, fullHeight = false }) {
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask about entry points, auth, dependencies, or files..."
+          placeholder="Ask about files, entry points, auth..."
+          aria-label="Ask a question about the repository"
           disabled={sending}
           className="flex-1 rounded-lg border border-white/[0.12] bg-white/[0.04] px-4 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-white/30 focus:outline-none disabled:opacity-60"
         />
         <button
           type="submit"
+          aria-label="Send message"
           disabled={sending || !input.trim()}
           className="liquid-glass-btn inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >

@@ -11,7 +11,6 @@ import {
   FolderTree as FolderTreeIcon,
   GitBranch,
   GitFork,
-  History,
   Layers,
   Lightbulb,
   Loader2,
@@ -22,16 +21,12 @@ import {
   ShieldCheck,
   Star,
   Trash2,
-  UserPlus,
 } from 'lucide-react';
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { analysisApi } from '../api/client';
 import { ArchitectureGraph } from '../components/ArchitectureGraph';
-import { AuthModal } from '../components/AuthModal';
 import { ChatPanel } from '../components/ChatPanel';
 import { FolderTree } from '../components/FolderTree';
-import { HistoryDrawer } from '../components/HistoryDrawer';
-import { useAuth } from '../context/AuthContext';
 
 const LANG_SHADES = ['#f4f4f5', '#d4d4d8', '#a1a1aa', '#71717a', '#52525b', '#3f3f46'];
 
@@ -46,7 +41,6 @@ const TABS = [
 export function AnalysisPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
 
   const [analysis, setAnalysis] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -55,15 +49,11 @@ export function AnalysisPage() {
   const [depFilter, setDepFilter] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [authOpen, setAuthOpen] = useState(false);
-  const [historyOpen, setHistoryOpen] = useState(false);
-  const [justSaved, setJustSaved] = useState(false);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError('');
-    setJustSaved(false);
 
     analysisApi
       .getById(id)
@@ -223,26 +213,6 @@ export function AnalysisPage() {
               <Trash2 className="h-3 w-3" />
               <span>Delete</span>
             </button>
-
-            {user ? (
-              <button
-                type="button"
-                onClick={() => setHistoryOpen(true)}
-                className="liquid-glass-btn inline-flex h-8 items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium text-white cursor-pointer"
-              >
-                <History className="h-3.5 w-3.5" />
-                <span>{justSaved ? 'Saved · History' : 'History'}</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setAuthOpen(true)}
-                className="liquid-glass-btn inline-flex h-8 items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium text-white cursor-pointer"
-              >
-                <UserPlus className="h-3.5 w-3.5" />
-                <span>Sign up</span>
-              </button>
-            )}
           </div>
         </div>
 
@@ -303,12 +273,18 @@ export function AnalysisPage() {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto border-b border-white/[0.1] pb-3">
+        <div
+          role="tablist"
+          aria-label="Repository analysis views"
+          className="no-scrollbar flex items-center gap-2 overflow-x-auto border-b border-white/[0.1] pb-3"
+        >
           {TABS.map(({ id: tabId, label, icon: Icon }) => {
             const active = activeTab === tabId;
             return (
               <button
                 key={tabId}
+                role="tab"
+                aria-selected={active}
                 type="button"
                 onClick={() => setActiveTab(tabId)}
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium whitespace-nowrap transition-all duration-200 cursor-pointer ${
@@ -351,7 +327,7 @@ export function AnalysisPage() {
                     <button
                       type="button"
                       onClick={() => setActiveTab('architecture')}
-                      className="inline-flex items-center gap-1 text-[11px] text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                      className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 text-[11px] text-zinc-300 hover:text-white transition-colors cursor-pointer"
                     >
                       <span>Open map</span>
                       <ArrowRight className="h-3 w-3" />
@@ -682,21 +658,6 @@ export function AnalysisPage() {
           </div>
         )}
       </main>
-
-      <AuthModal
-        open={authOpen}
-        onClose={() => setAuthOpen(false)}
-        analysisId={analysis._id}
-        onAuthenticated={() => setJustSaved(true)}
-      />
-
-      {user && (
-        <HistoryDrawer
-          open={historyOpen}
-          onClose={() => setHistoryOpen(false)}
-          activeId={analysis._id}
-        />
-      )}
     </div>
   );
 }

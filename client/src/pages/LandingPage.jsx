@@ -3,6 +3,28 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, FolderGit2, Loader2 } from 'lucide-react';
 import { analysisApi } from '../api/client';
 import { DecryptedWord } from '../components/DecryptedWord';
+import { useAuth } from '../context/AuthContext';
+
+function looksLikeGitHubRepoInput(value) {
+  let candidate = value.trim();
+  if (!candidate) return false;
+  if (!/^https?:\/\//i.test(candidate)) {
+    if (/^(www\.)?github\.com\//i.test(candidate)) {
+      candidate = `https://${candidate}`;
+    } else if (/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(candidate)) {
+      candidate = `https://github.com/${candidate}`;
+    }
+  }
+  try {
+    const parsed = new URL(candidate);
+    const host = parsed.hostname.toLowerCase();
+    if (host !== 'github.com' && host !== 'www.github.com') return false;
+    const segments = parsed.pathname.split('/').filter(Boolean);
+    return segments.length >= 2 && /^[A-Za-z0-9_.-]+$/.test(segments[0]) && /^[A-Za-z0-9_.-]+$/.test(segments[1].replace(/\.git$/i, ''));
+  } catch {
+    return false;
+  }
+}
 
 const TRUSTED_COMPANIES = [
   {
@@ -49,6 +71,7 @@ const TRUSTED_COMPANIES = [
 
 export function LandingPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [repoUrl, setRepoUrl] = useState('');
   const [analyzing, setAnalyzing] = useState(false);
@@ -58,6 +81,11 @@ export function LandingPage() {
     e.preventDefault();
     const clean = repoUrl.trim();
     if (!clean || analyzing) return;
+
+    if (!looksLikeGitHubRepoInput(clean)) {
+      setError('Invalid URL format. Example: https://github.com/expressjs/express or owner/repo');
+      return;
+    }
 
     setError('');
     setAnalyzing(true);
@@ -89,7 +117,9 @@ export function LandingPage() {
             style={{ animationDelay: '90ms' }}
             className="animate-fade-up mx-auto mt-4 text-sm sm:text-base text-zinc-400 leading-relaxed"
           >
-            You may sign up to save analysis history
+            {user
+              ? `Signed in as ${user.name} · History saved automatically`
+              : 'You may sign up to save analysis history'}
           </p>
 
           <form
@@ -104,10 +134,15 @@ export function LandingPage() {
                   type="text"
                   required
                   value={repoUrl}
-                  onChange={(e) => setRepoUrl(e.target.value)}
-                  placeholder="https://github.com/owner/repository"
+                  onChange={(e) => {
+                    setRepoUrl(e.target.value);
+                    if (error) setError('');
+                  }}
+                  placeholder="https://github.com/owner/repo"
                   disabled={analyzing}
                   aria-label="GitHub repository URL"
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? 'repo-url-error' : undefined}
                   className="w-full h-11 bg-transparent pl-10 pr-3 text-sm font-mono text-white placeholder-zinc-500 focus:outline-none disabled:opacity-60"
                 />
               </div>
@@ -132,7 +167,11 @@ export function LandingPage() {
             </div>
 
             {error && (
-              <div className="mt-3 rounded-xl border border-red-500/25 bg-red-950/35 backdrop-blur-md px-4 py-2.5 text-xs text-red-300 text-left">
+              <div
+                id="repo-url-error"
+                role="alert"
+                className="mt-3 rounded-xl border border-red-500/25 bg-red-950/35 backdrop-blur-md px-4 py-2.5 text-xs text-red-300 text-left"
+              >
                 {error}
               </div>
             )}

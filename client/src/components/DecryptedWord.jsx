@@ -56,16 +56,19 @@ export function DecryptedWord({ text = 'ANY', className = '' }) {
       onMouseEnter={runScramble}
       className={`inline-flex items-baseline font-mono font-bold tracking-normal cursor-default select-none ${className}`}
     >
-      {chars.map((ch, idx) => (
-        <span
-          key={idx}
-          className={`inline-block w-[1.02ch] text-center transition-colors duration-150 ${
-            idx < lockedCount ? 'shiny-word-char' : 'text-zinc-500'
-          }`}
-        >
-          {ch}
-        </span>
-      ))}
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true" className="inline-flex items-baseline">
+        {chars.map((ch, idx) => (
+          <span
+            key={idx}
+            className={`inline-block w-[1.02ch] text-center transition-colors duration-150 ${
+              idx < lockedCount ? 'shiny-word-char' : 'text-zinc-500'
+            }`}
+          >
+            {ch}
+          </span>
+        ))}
+      </span>
     </span>
   );
 }

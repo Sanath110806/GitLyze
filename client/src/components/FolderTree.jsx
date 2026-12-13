@@ -30,39 +30,43 @@ function TreeNode({ node, depth, query }) {
 
   return (
     <div>
-      <div
-        onClick={() => isDir && setOpen((prev) => !prev)}
-        style={{ paddingLeft: `${depth * 14 + 8}px` }}
-        className={`flex items-center justify-between rounded-lg px-2 py-1 text-xs font-mono transition-colors ${
-          isDir ? 'cursor-pointer hover:bg-white/[0.06] text-zinc-200' : 'text-zinc-400 hover:bg-white/[0.04]'
-        }`}
-      >
-        <div className="flex items-center gap-1.5 min-w-0">
-          {isDir ? (
-            <>
-              {isExpanded ? (
-                <ChevronDown className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
-              ) : (
-                <ChevronRight className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
-              )}
-              {isExpanded ? (
-                <FolderOpen className="h-3.5 w-3.5 text-zinc-200 shrink-0" />
-              ) : (
-                <Folder className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
-              )}
-            </>
-          ) : (
-            <>
-              <span className="w-3.5 shrink-0" />
-              <FileCode2 className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
-            </>
+      {isDir ? (
+        <button
+          type="button"
+          aria-expanded={isExpanded}
+          onClick={() => setOpen((prev) => !prev)}
+          style={{ paddingLeft: `${depth * 14 + 8}px` }}
+          className="flex w-full items-center justify-between rounded-lg px-2 py-1 text-left text-xs font-mono transition-colors cursor-pointer hover:bg-white/[0.06] text-zinc-200"
+        >
+          <div className="flex items-center gap-1.5 min-w-0">
+            {isExpanded ? (
+              <ChevronDown className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
+            ) : (
+              <ChevronRight className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
+            )}
+            {isExpanded ? (
+              <FolderOpen className="h-3.5 w-3.5 text-zinc-200 shrink-0" />
+            ) : (
+              <Folder className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
+            )}
+            <span className="truncate">{node.name}</span>
+          </div>
+        </button>
+      ) : (
+        <div
+          style={{ paddingLeft: `${depth * 14 + 8}px` }}
+          className="flex items-center justify-between rounded-lg px-2 py-1 text-xs font-mono transition-colors text-zinc-400 hover:bg-white/[0.04]"
+        >
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="w-3.5 shrink-0" />
+            <FileCode2 className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
+            <span className="truncate">{node.name}</span>
+          </div>
+          {node.size > 0 && (
+            <span className="text-[11px] text-zinc-500 shrink-0 ml-3 tabular-nums">{formatBytes(node.size)}</span>
           )}
-          <span className="truncate">{node.name}</span>
         </div>
-        {!isDir && node.size > 0 && (
-          <span className="text-[11px] text-zinc-500 shrink-0 ml-3 tabular-nums">{formatBytes(node.size)}</span>
-        )}
-      </div>
+      )}
 
       {isDir && isExpanded && Array.isArray(node.children) && (
         <div>
@@ -78,6 +82,12 @@ function TreeNode({ node, depth, query }) {
 export function FolderTree({ root, fileCount, directoryCount, truncated }) {
   const [search, setSearch] = useState('');
   const normalizedQuery = search.trim().toLowerCase();
+
+  const hasMatches = useMemo(() => {
+    if (!root || !Array.isArray(root.children)) return false;
+    if (!normalizedQuery) return root.children.length > 0;
+    return root.children.some((child) => matchesSearch(child, normalizedQuery));
+  }, [root, normalizedQuery]);
 
   if (!root || !Array.isArray(root.children) || root.children.length === 0) {
     return (
@@ -105,6 +115,7 @@ export function FolderTree({ root, fileCount, directoryCount, truncated }) {
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500" />
           <input
             type="text"
+            aria-label="Filter files and folders"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter files..."
@@ -114,9 +125,15 @@ export function FolderTree({ root, fileCount, directoryCount, truncated }) {
       </div>
 
       <div className="max-h-[540px] overflow-y-auto p-2">
-        {root.children.map((child) => (
-          <TreeNode key={child.path || child.name} node={child} depth={0} query={normalizedQuery} />
-        ))}
+        {hasMatches ? (
+          root.children.map((child) => (
+            <TreeNode key={child.path || child.name} node={child} depth={0} query={normalizedQuery} />
+          ))
+        ) : (
+          <div className="py-10 text-center text-xs text-zinc-400">
+            No files match &ldquo;{search.trim()}&rdquo;.
+          </div>
+        )}
       </div>
     </div>
   );

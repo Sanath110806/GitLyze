@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { User } from '../models/User.js';
@@ -15,7 +16,8 @@ function resolveGuestId(req) {
     const clean = raw.trim().slice(0, 80);
     if (/^[a-zA-Z0-9_-]{8,80}$/.test(clean)) return clean;
   }
-  return 'guest-default';
+  // Never share a single static bucket across anonymous callers omitting x-guest-id
+  return `anon-${crypto.randomUUID()}`;
 }
 
 export const requireAuth = asyncHandler(async (req, _res, next) => {

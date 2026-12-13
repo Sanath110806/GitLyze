@@ -21,11 +21,16 @@ function FloatingAnalysisNavbar({ user, targetWidthClass, onOpenAuth, onOpenHist
   }, []);
 
   return (
-    <header
-      className={`fixed top-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] sm:w-[calc(100%-3rem)] ${
-        grown ? `${targetWidthClass} opacity-100 translate-y-0` : 'max-w-[420px] opacity-0 -translate-y-1.5'
-      } transition-[max-width,opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]`}
-    >
+    <>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 inset-x-0 z-30 h-20 bg-gradient-to-b from-[#070709] via-[#070709]/80 to-transparent"
+      />
+      <header
+        className={`fixed top-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] sm:w-[calc(100%-3rem)] ${
+          grown ? `${targetWidthClass} opacity-100 translate-y-0` : 'max-w-[420px] opacity-0 -translate-y-1.5'
+        } transition-[max-width,opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]`}
+      >
       <div className="liquid-glass-island flex h-12 items-center justify-between rounded-full px-2">
         <Link to="/" className="flex items-center gap-2.5 group pr-2 shrink-0">
           <GitLyzeLogo className="h-8 w-8 transition-transform duration-200 group-hover:scale-105" />
@@ -54,7 +59,8 @@ function FloatingAnalysisNavbar({ user, targetWidthClass, onOpenAuth, onOpenHist
           </button>
         )}
       </div>
-    </header>
+      </header>
+    </>
   );
 }
 
