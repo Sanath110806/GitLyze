@@ -167,8 +167,8 @@ export function AnalysisPage() {
 
       <main className="mx-auto max-w-7xl px-4 sm:px-6 pt-24 pb-12 space-y-6">
         {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 animate-fade-up">
-          <div className="space-y-2 min-w-0">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 animate-fade-up">
+          <div className="space-y-2 flex-1 min-w-0">
             <Link
               to="/"
               className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors"
