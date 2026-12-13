@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { analysisApi } from '../api/client';
 import { ChatPanel } from '../components/ChatPanel';
-import { Navbar } from '../components/Navbar';
 
 export function ChatPage() {
   const { id } = useParams();
@@ -31,7 +30,6 @@ export function ChatPage() {
 
   return (
     <div className="min-h-screen text-zinc-100">
-      <Navbar analysisId={id} />
       <main className="mx-auto max-w-5xl px-4 sm:px-6 pt-24 pb-8 space-y-4">
         <div className="flex items-center justify-between">
           <Link

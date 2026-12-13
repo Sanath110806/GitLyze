@@ -1,4 +1,4 @@
-export function GitLyzeLogo({ className = 'h-7 w-7' }) {
+export function GitLyzeLogo({ className = 'h-8 w-8' }) {
   return (
     <svg
       viewBox="0 0 32 32"
@@ -12,12 +12,11 @@ export function GitLyzeLogo({ className = 'h-7 w-7' }) {
         y="1"
         width="30"
         height="30"
-        rx="9"
+        rx="15"
         fill="rgba(255,255,255,0.08)"
-        stroke="rgba(255,255,255,0.24)"
+        stroke="rgba(255,255,255,0.22)"
         strokeWidth="1.25"
       />
-      {/* Crystalline branch / prism graph mark */}
       <path
         d="M11.5 9.5V22.5"
         stroke="#FFFFFF"

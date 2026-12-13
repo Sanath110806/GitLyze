@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { Navbar } from './components/Navbar';
 import { SiteBackground } from './components/SiteBackground';
 import { LandingPage } from './pages/LandingPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -10,10 +11,12 @@ import { ChatPage } from './pages/ChatPage';
 function AppShell() {
   const location = useLocation();
   const isLanding = location.pathname === '/';
+  const hideNavbar = location.pathname === '/login' || location.pathname === '/register';
 
   return (
     <div className="relative min-h-screen">
       <SiteBackground subtle={!isLanding} />
+      {!hideNavbar && <Navbar />}
       <div className="relative z-10 min-h-screen flex flex-col">
         <Routes>
           <Route path="/" element={<LandingPage />} />

@@ -31,7 +31,6 @@ import { AuthModal } from '../components/AuthModal';
 import { ChatPanel } from '../components/ChatPanel';
 import { FolderTree } from '../components/FolderTree';
 import { HistoryDrawer } from '../components/HistoryDrawer';
-import { Navbar } from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
 
 const LANG_SHADES = ['#f4f4f5', '#d4d4d8', '#a1a1aa', '#71717a', '#52525b', '#3f3f46'];
@@ -124,7 +123,6 @@ export function AnalysisPage() {
   if (loading) {
     return (
       <div className="min-h-screen text-zinc-100">
-        <Navbar />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-32 pb-20 flex items-center justify-center gap-3 text-xs font-mono text-zinc-400">
           <Loader2 className="h-4 w-4 animate-spin text-white" />
           Loading repository analysis...
@@ -136,7 +134,6 @@ export function AnalysisPage() {
   if (error && !analysis) {
     return (
       <div className="min-h-screen text-zinc-100">
-        <Navbar />
         <div className="mx-auto max-w-3xl px-4 sm:px-6 pt-28 pb-16 space-y-4">
           <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors">
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -163,8 +160,6 @@ export function AnalysisPage() {
 
   return (
     <div className="min-h-screen text-zinc-100">
-      <Navbar analysisId={analysis._id} onSignedUp={() => setJustSaved(true)} />
-
       <main className="mx-auto max-w-7xl px-4 sm:px-6 pt-24 pb-12 space-y-6">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 animate-fade-up">

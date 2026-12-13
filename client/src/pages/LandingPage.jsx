@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, FolderGit2, Loader2 } from 'lucide-react';
 import { analysisApi } from '../api/client';
-import { Navbar } from '../components/Navbar';
+import { DecryptedWord } from '../components/DecryptedWord';
 
 const TRUSTED_COMPANIES = [
   {
@@ -73,17 +73,13 @@ export function LandingPage() {
 
   return (
     <div className="min-h-screen text-zinc-100 flex flex-col">
-      <Navbar />
-
       <main className="flex-1 flex items-center justify-center px-4 sm:px-6 pt-24 pb-12">
         <div className="mx-auto w-full max-w-2xl text-center">
-          <h1 className="animate-fade-up text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.12]">
+          <h1 className="animate-fade-up text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.15]">
             <span className="bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
               Understand{' '}
             </span>
-            <span className="animate-any-kinetic font-bold tracking-normal">
-              ANY
-            </span>
+            <DecryptedWord text="ANY" />
             <br />
             <span className="bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
               Github Repo
