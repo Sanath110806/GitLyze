@@ -89,6 +89,10 @@ async function runPrompt({ systemInstruction, prompt, messages, jsonMode = false
   return callGemini({ systemInstruction, prompt: combinedPrompt, jsonMode });
 }
 
+function stripEmDashes(value) {
+  return String(value || '').replace(/\s*[—–]\s*/g, ' - ');
+}
+
 function safeParseJson(rawText) {
   const cleaned = rawText
     .replace(/^```json\s*/i, '')
@@ -136,6 +140,7 @@ export async function generateRepositoryInsights({
   const systemInstruction = `You are a senior software architect analyzing a GitHub repository.
 Strictly base EVERY claim, file path, module name, and dependency on the repository context provided below.
 Never invent file paths or features that are not present in the provided tree or file excerpts.
+Never use em dashes or en dashes; use commas, colons, parentheses, or plain hyphens instead.
 Return valid JSON matching the exact schema requested.`;
 
   const prompt = `Analyze this repository and return a JSON object with this exact structure:
@@ -186,7 +191,7 @@ ${snippetBlock}`;
           .slice(0, 10)
           .map((m) => ({
             path: m.path,
-            responsibility: String(m.responsibility || ''),
+            responsibility: stripEmDashes(m.responsibility),
           }))
       : baseline.architecture.keyModules;
 
@@ -209,8 +214,8 @@ ${snippetBlock}`;
 
     return {
       architecture: {
-        summary: String(parsed?.architecture?.summary || baseline.architecture.summary),
-        pattern: String(parsed?.architecture?.pattern || baseline.architecture.pattern),
+        summary: stripEmDashes(parsed?.architecture?.summary || baseline.architecture.summary),
+        pattern: stripEmDashes(parsed?.architecture?.pattern || baseline.architecture.pattern),
         entryPoints: entryPoints.length > 0 ? entryPoints : baseline.architecture.entryPoints,
         keyModules: keyModules.length > 0 ? keyModules : baseline.architecture.keyModules,
         nodes: enrichedNodes,
@@ -218,18 +223,18 @@ ${snippetBlock}`;
       },
       codeHealth: {
         score: Number.isFinite(llmScore) ? Math.max(0, Math.min(100, Math.round(llmScore))) : baseline.codeHealth.score,
-        summary: String(parsed?.codeHealth?.summary || baseline.codeHealth.summary),
+        summary: stripEmDashes(parsed?.codeHealth?.summary || baseline.codeHealth.summary),
         strengths:
           Array.isArray(parsed?.codeHealth?.strengths) && parsed.codeHealth.strengths.length > 0
-            ? parsed.codeHealth.strengths.slice(0, 6).map(String)
+            ? parsed.codeHealth.strengths.slice(0, 6).map(stripEmDashes)
             : baseline.codeHealth.strengths,
         observations:
           Array.isArray(parsed?.codeHealth?.observations) && parsed.codeHealth.observations.length > 0
-            ? parsed.codeHealth.observations.slice(0, 6).map(String)
+            ? parsed.codeHealth.observations.slice(0, 6).map(stripEmDashes)
             : baseline.codeHealth.observations,
         improvements:
           Array.isArray(parsed?.codeHealth?.improvements) && parsed.codeHealth.improvements.length > 0
-            ? parsed.codeHealth.improvements.slice(0, 6).map(String)
+            ? parsed.codeHealth.improvements.slice(0, 6).map(stripEmDashes)
             : baseline.codeHealth.improvements,
         metrics: baseline.codeHealth.metrics,
       },
@@ -352,6 +357,7 @@ CRITICAL GROUNDING RULES:
 3. If the user asks about a file or module whose contents were not retrieved in RETRIEVED FILE CONTENTS, clearly state that you can see its path (if in the tree) or cannot confirm its contents without inspecting it.
 4. Include exact backticked file paths (e.g. \`src/index.js\`) whenever referencing code.
 5. Keep answers concise, technical, and directly helpful.
+6. Never use em dashes or en dashes; use commas, colons, parentheses, or plain hyphens instead.
 
 REPOSITORY CONTEXT:
 ${contextBlock}`;
@@ -368,14 +374,16 @@ ${contextBlock}`;
       jsonMode: false,
     });
 
+    const cleanText = stripEmDashes(text);
+
     // Extract referenced file paths that actually exist in the repository
     const referencedFiles = Array.from(validPaths)
       .filter((p) => p.includes('/') || p.includes('.'))
-      .filter((p) => text.includes(p))
+      .filter((p) => cleanText.includes(p))
       .slice(0, 10);
 
     return {
-      answer: text,
+      answer: cleanText,
       referencedFiles,
     };
   } catch (err) {

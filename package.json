@@ -2,7 +2,7 @@
   "name": "gitlyze",
   "version": "1.0.0",
   "private": true,
-  "description": "GitLyze — AI-Powered GitHub Repository Analyzer (MERN Stack)",
+  "description": "GitLyze: AI-Powered GitHub Repository Analyzer (MERN Stack)",
   "scripts": {
     "install:all": "npm --prefix server install && npm --prefix client install",
     "dev:server": "npm --prefix server run dev",

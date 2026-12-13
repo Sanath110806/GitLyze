@@ -1,4 +1,4 @@
-# GitLyze — AI-Powered GitHub Repository Analyzer
+# GitLyze: AI-Powered GitHub Repository Analyzer
 
 GitLyze is a full-stack MERN (MongoDB, Express.js, React.js, Node.js) application that analyzes public GitHub repositories and presents their structure, dependencies, architecture visualization (React Flow), code-quality insights, and a context-grounded AI assistant.
 
@@ -46,10 +46,10 @@ Copy `server/.env.example` to `server/.env`:
 cp server/.env.example server/.env
 ```
 Edit `server/.env`:
-- `MONGODB_URI` — your MongoDB connection string
-- `JWT_SECRET` — strong random string for signing JWTs
-- `GITHUB_TOKEN` *(optional)* — raises GitHub REST API rate limit from 60 to 5,000 requests/hour
-- `GEMINI_API_KEY` *(optional)* — enables Gemini-powered architecture insights and conversational codebase chat (or set `LLM_PROVIDER=openai-compatible` with `OPENAI_API_KEY`)
+- `MONGODB_URI`: your MongoDB connection string
+- `JWT_SECRET`: strong random string for signing JWTs
+- `GITHUB_TOKEN` *(optional)*: raises GitHub REST API rate limit from 60 to 5,000 requests/hour
+- `GEMINI_API_KEY` *(optional)*: enables Gemini-powered architecture insights and conversational codebase chat (or set `LLM_PROVIDER=openai-compatible` with `OPENAI_API_KEY`)
 
 > Note: If no LLM key is provided, GitLyze falls back gracefully to deterministic structural analysis and grounded file-index responses.
 

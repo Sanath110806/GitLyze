@@ -556,7 +556,7 @@ export function AnalysisPage() {
                       {filteredDeps.map((dep, idx) => (
                         <tr key={`${dep.name}-${dep.source}-${idx}`} className="hover:bg-white/[0.04] transition-colors">
                           <td className="px-5 py-2 text-zinc-100">{dep.name}</td>
-                          <td className="px-5 py-2 text-zinc-300">{dep.version || '—'}</td>
+                          <td className="px-5 py-2 text-zinc-300">{dep.version || '-'}</td>
                           <td className="px-5 py-2">
                             <span className="rounded-md border border-white/[0.1] bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-zinc-300">
                               {dep.kind}
