@@ -77,11 +77,11 @@ export function LandingPage() {
         <div className="mx-auto w-full max-w-5xl text-center">
           <h1 className="animate-fade-up text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.15] sm:whitespace-nowrap">
             <span className="bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
-              Understand{' '}
+              Deepdive{' '}
             </span>
             <DecryptedWord text="ANY" />
             <span className="bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
-              {' '}Github Repo
+              {' '}GitHub Repo
             </span>
           </h1>
 

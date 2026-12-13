@@ -16,7 +16,7 @@ export function DecryptedWord({ text = 'ANY', className = '' }) {
 
     clearInterval(timerRef.current);
     let step = 0;
-    const ticksPerChar = 5;
+    const ticksPerChar = 6;
     const totalSteps = text.length * ticksPerChar;
 
     setLockedCount(0);
@@ -38,12 +38,12 @@ export function DecryptedWord({ text = 'ANY', className = '' }) {
         setChars(text.split(''));
         setLockedCount(text.length);
       }
-    }, 38);
+    }, 42);
   }, [text]);
 
   useEffect(() => {
-    const startTimeout = setTimeout(runScramble, 180);
-    const loopInterval = setInterval(runScramble, 4800);
+    const startTimeout = setTimeout(runScramble, 120);
+    const loopInterval = setInterval(runScramble, 1800);
     return () => {
       clearTimeout(startTimeout);
       clearInterval(loopInterval);
