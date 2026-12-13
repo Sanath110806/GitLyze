@@ -1,9 +1,56 @@
+import crypto from 'node:crypto';
 import express from 'express';
 import { User } from '../models/User.js';
-import { requireAuth, signAuthToken } from '../middleware/auth.js';
+import { Analysis } from '../models/Analysis.js';
+import { ChatMessage } from '../models/ChatMessage.js';
+import { optionalAuth, requireAuth, signAuthToken } from '../middleware/auth.js';
 import { AppError, asyncHandler } from '../utils/errors.js';
 
 const router = express.Router();
+
+/**
+ * POST /api/auth/quick
+ * Name-only quick signup that persists a session and claims guest analyses.
+ */
+router.post(
+  '/quick',
+  optionalAuth,
+  asyncHandler(async (req, res) => {
+    const { name } = req.body || {};
+
+    if (!name || typeof name !== 'string' || name.trim().length < 2) {
+      throw new AppError('Name must be at least 2 characters.', 400, 'VALIDATION_ERROR');
+    }
+    if (name.trim().length > 80) {
+      throw new AppError('Name cannot exceed 80 characters.', 400, 'VALIDATION_ERROR');
+    }
+
+    const user = await User.create({
+      name: name.trim(),
+      email: `quick-${crypto.randomUUID()}@gitlyze.local`,
+      password: crypto.randomBytes(24).toString('hex'),
+    });
+
+    if (req.guestId) {
+      await Promise.all([
+        Analysis.updateMany(
+          { userId: null, guestId: req.guestId },
+          { $set: { userId: user._id, guestId: null } }
+        ),
+        ChatMessage.updateMany(
+          { userId: null, guestId: req.guestId },
+          { $set: { userId: user._id, guestId: null } }
+        ),
+      ]);
+    }
+
+    const token = signAuthToken(user._id);
+    res.status(201).json({
+      token,
+      user: user.toSafeJSON(),
+    });
+  })
+);
 
 /**
  * POST /api/auth/register

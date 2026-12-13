@@ -31,7 +31,7 @@ export function ChatPage() {
 
   return (
     <div className="min-h-screen text-zinc-100">
-      <Navbar />
+      <Navbar analysisId={id} />
       <main className="mx-auto max-w-5xl px-4 sm:px-6 pt-24 pb-8 space-y-4">
         <div className="flex items-center justify-between">
           <Link

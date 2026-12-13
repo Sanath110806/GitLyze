@@ -55,6 +55,7 @@ async function request(path, options = {}) {
 }
 
 export const authApi = {
+  quickSignup: (name) => request('/auth/quick', { method: 'POST', body: JSON.stringify({ name }) }),
   register: (payload) => request('/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
   login: (payload) => request('/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
   me: () => request('/auth/me'),

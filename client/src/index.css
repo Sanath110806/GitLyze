@@ -60,6 +60,35 @@
   }
 }
 
+@keyframes anyFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(-0.6deg);
+    background-position: 0% 50%;
+  }
+  50% {
+    transform: translateY(-4px) rotate(0.6deg);
+    background-position: 100% 50%;
+  }
+}
+
+.animate-any-kinetic {
+  display: inline-block;
+  background-image: linear-gradient(
+    110deg,
+    #a1a1aa 0%,
+    #ffffff 35%,
+    #e4e4e7 55%,
+    #ffffff 75%,
+    #a1a1aa 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  will-change: transform, background-position;
+  animation: anyFloat 3.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
 .animate-fade-up {
   opacity: 0;
   animation: fadeUpSoft 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;

@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, FolderGit2, History, Loader2 } from 'lucide-react';
+import { ArrowRight, FolderGit2, Loader2 } from 'lucide-react';
 import { analysisApi } from '../api/client';
-import { HistoryDrawer } from '../components/HistoryDrawer';
 import { Navbar } from '../components/Navbar';
-import { useAuth } from '../context/AuthContext';
 
 const TRUSTED_COMPANIES = [
   {
@@ -51,12 +49,10 @@ const TRUSTED_COMPANIES = [
 
 export function LandingPage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
 
   const [repoUrl, setRepoUrl] = useState('');
   const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState('');
-  const [historyOpen, setHistoryOpen] = useState(false);
 
   const handleAnalyse = async (e) => {
     e.preventDefault();
@@ -81,8 +77,17 @@ export function LandingPage() {
 
       <main className="flex-1 flex items-center justify-center px-4 sm:px-6 pt-24 pb-12">
         <div className="mx-auto w-full max-w-2xl text-center">
-          <h1 className="animate-fade-up text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.08] bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
-            Understand any GitHub repo.
+          <h1 className="animate-fade-up text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.12]">
+            <span className="bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
+              Understand{' '}
+            </span>
+            <span className="animate-any-kinetic font-bold tracking-normal">
+              ANY
+            </span>
+            <br />
+            <span className="bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
+              Github Repo
+            </span>
           </h1>
 
           <p
@@ -136,19 +141,6 @@ export function LandingPage() {
                 {error}
               </div>
             )}
-
-            {user && (
-              <div className="mt-4 flex justify-center">
-                <button
-                  type="button"
-                  onClick={() => setHistoryOpen(true)}
-                  className="liquid-glass-btn-subtle inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-zinc-300 hover:text-white cursor-pointer"
-                >
-                  <History className="h-3.5 w-3.5" />
-                  <span>Saved history</span>
-                </button>
-              </div>
-            )}
           </form>
         </div>
       </main>
@@ -179,10 +171,6 @@ export function LandingPage() {
           </div>
         </div>
       </footer>
-
-      {user && (
-        <HistoryDrawer open={historyOpen} onClose={() => setHistoryOpen(false)} />
-      )}
     </div>
   );
 }

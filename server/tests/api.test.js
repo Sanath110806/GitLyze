@@ -327,4 +327,31 @@ describe('GitLyze Backend API & Services', () => {
     assert.equal(listRes.body.analyses.length, 1);
     assert.equal(listRes.body.analyses[0]._id, analysisId);
   });
+
+  it('supports name-only quick signup and automatically claims guest analyses', async () => {
+    const guestId = 'guest-quick-98765';
+
+    const guestAnalyze = await request(app)
+      .post('/api/analysis')
+      .set('x-guest-id', guestId)
+      .send({ repositoryUrl: 'https://github.com/octocat/sample-app' });
+    assert.equal(guestAnalyze.status, 201);
+    const analysisId = guestAnalyze.body.analysis._id;
+
+    const quickRes = await request(app)
+      .post('/api/auth/quick')
+      .set('x-guest-id', guestId)
+      .send({ name: 'Sanath' });
+
+    assert.equal(quickRes.status, 201);
+    assert.equal(quickRes.body.user.name, 'Sanath');
+    assert.ok(quickRes.body.token);
+
+    const listRes = await request(app)
+      .get('/api/analysis')
+      .set('Authorization', `Bearer ${quickRes.body.token}`);
+    assert.equal(listRes.status, 200);
+    assert.equal(listRes.body.analyses.length, 1);
+    assert.equal(listRes.body.analyses[0]._id, analysisId);
+  });
 });

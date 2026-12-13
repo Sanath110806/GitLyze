@@ -30,6 +30,13 @@ export function AuthProvider({ children }) {
     loadUser();
   }, [loadUser]);
 
+  const quickSignup = async (name) => {
+    const data = await authApi.quickSignup(name);
+    setStoredToken(data.token);
+    setUser(data.user);
+    return data.user;
+  };
+
   const login = async (email, password) => {
     const data = await authApi.login({ email, password });
     setStoredToken(data.token);
@@ -50,7 +57,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, refreshUser: loadUser }}>
+    <AuthContext.Provider value={{ user, loading, quickSignup, login, register, logout, refreshUser: loadUser }}>
       {children}
     </AuthContext.Provider>
   );
