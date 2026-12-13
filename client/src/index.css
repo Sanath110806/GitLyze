@@ -69,23 +69,19 @@
   }
 }
 
-.shiny-token {
-  position: relative;
-  overflow: hidden;
-}
-
-.shiny-token::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+.shiny-word-char {
   background: linear-gradient(
     115deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.22) 50%,
-    transparent 80%
+    #d4d4d8 0%,
+    #d4d4d8 35%,
+    #ffffff 50%,
+    #d4d4d8 65%,
+    #d4d4d8 100%
   );
-  background-size: 200% 100%;
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   animation: shinySweep 3.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 

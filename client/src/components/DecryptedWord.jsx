@@ -54,13 +54,13 @@ export function DecryptedWord({ text = 'ANY', className = '' }) {
   return (
     <span
       onMouseEnter={runScramble}
-      className={`shiny-token inline-flex items-center justify-center rounded-xl border border-white/[0.2] bg-white/[0.07] px-3 py-0.5 font-mono font-bold tracking-normal backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.24)] cursor-default select-none align-baseline ${className}`}
+      className={`inline-flex items-baseline font-mono font-bold tracking-normal cursor-default select-none ${className}`}
     >
       {chars.map((ch, idx) => (
         <span
           key={idx}
-          className={`inline-block w-[1.05ch] text-center transition-colors duration-150 ${
-            idx < lockedCount ? 'text-white' : 'text-zinc-400'
+          className={`inline-block w-[1.02ch] text-center transition-colors duration-150 ${
+            idx < lockedCount ? 'shiny-word-char' : 'text-zinc-500'
           }`}
         >
           {ch}

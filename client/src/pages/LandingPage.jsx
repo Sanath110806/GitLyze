@@ -74,15 +74,14 @@ export function LandingPage() {
   return (
     <div className="min-h-screen text-zinc-100 flex flex-col">
       <main className="flex-1 flex items-center justify-center px-4 sm:px-6 pt-24 pb-12">
-        <div className="mx-auto w-full max-w-2xl text-center">
-          <h1 className="animate-fade-up text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.15]">
+        <div className="mx-auto w-full max-w-5xl text-center">
+          <h1 className="animate-fade-up text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.15] sm:whitespace-nowrap">
             <span className="bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
               Understand{' '}
             </span>
             <DecryptedWord text="ANY" />
-            <br />
             <span className="bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
-              Github Repo
+              {' '}Github Repo
             </span>
           </h1>
 
