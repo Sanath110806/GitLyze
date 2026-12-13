@@ -42,8 +42,8 @@ export function DecryptedWord({ text = 'ANY', className = '' }) {
   }, [text]);
 
   useEffect(() => {
-    const startTimeout = setTimeout(runScramble, 120);
-    const loopInterval = setInterval(runScramble, 1800);
+    const startTimeout = setTimeout(runScramble, 150);
+    const loopInterval = setInterval(runScramble, 2600);
     return () => {
       clearTimeout(startTimeout);
       clearInterval(loopInterval);

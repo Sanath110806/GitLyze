@@ -73,9 +73,9 @@ export function LandingPage() {
 
   return (
     <div className="min-h-screen text-zinc-100 flex flex-col">
-      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 pt-24 pb-12">
-        <div className="mx-auto w-full max-w-5xl text-center">
-          <h1 className="animate-fade-up text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.15] sm:whitespace-nowrap">
+      <main className="flex-1 flex items-center justify-center px-6 sm:px-8 pt-24 pb-12">
+        <div className="mx-auto w-full max-w-4xl text-center">
+          <h1 className="animate-fade-up text-3xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-[-0.03em] leading-[1.1] sm:whitespace-nowrap">
             <span className="bg-gradient-to-b from-white via-zinc-100 to-zinc-400 bg-clip-text text-transparent">
               Deepdive{' '}
             </span>
@@ -87,7 +87,7 @@ export function LandingPage() {
 
           <p
             style={{ animationDelay: '90ms' }}
-            className="animate-fade-up mx-auto mt-4 text-sm sm:text-base text-zinc-400"
+            className="animate-fade-up mx-auto mt-4 text-sm sm:text-base text-zinc-400 leading-relaxed"
           >
             You may sign up to save analysis history
           </p>
@@ -97,7 +97,7 @@ export function LandingPage() {
             style={{ animationDelay: '180ms' }}
             className="animate-fade-up mx-auto mt-8 max-w-xl"
           >
-            <div className="liquid-glass flex flex-col sm:flex-row items-stretch sm:items-center gap-2 rounded-2xl p-2 transition-all duration-200 focus-within:border-white/[0.28]">
+            <div className="liquid-glass flex flex-col sm:flex-row items-stretch sm:items-center gap-2 rounded-[20px] p-2 transition-all duration-200 focus-within:border-white/[0.28]">
               <div className="relative flex-1 flex items-center">
                 <FolderGit2 className="absolute left-3.5 h-4 w-4 text-zinc-400 pointer-events-none" />
                 <input
@@ -108,14 +108,14 @@ export function LandingPage() {
                   placeholder="https://github.com/owner/repository"
                   disabled={analyzing}
                   aria-label="GitHub repository URL"
-                  className="w-full bg-transparent pl-10 pr-3 py-2.5 text-sm font-mono text-white placeholder-zinc-500 focus:outline-none disabled:opacity-60"
+                  className="w-full h-11 bg-transparent pl-10 pr-3 text-sm font-mono text-white placeholder-zinc-500 focus:outline-none disabled:opacity-60"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={analyzing || !repoUrl.trim()}
-                className="liquid-glass-btn group inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium text-white disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer shrink-0"
+                className="liquid-glass-btn group inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-medium text-white disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer shrink-0"
               >
                 {analyzing ? (
                   <>
@@ -142,14 +142,14 @@ export function LandingPage() {
 
       <footer
         style={{ animationDelay: '260ms' }}
-        className="animate-fade-up px-4 sm:px-6 pb-10 pt-2"
+        className="animate-fade-up px-6 sm:px-8 pb-10 pt-4"
       >
         <div className="mx-auto max-w-4xl text-center">
           <p className="text-xs sm:text-sm font-medium text-zinc-400">
             Trusted by people who trust
           </p>
 
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-9 gap-y-4 sm:gap-x-12">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 sm:gap-x-12">
             {TRUSTED_COMPANIES.map(({ name, icon }) => (
               <div
                 key={name}

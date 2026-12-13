@@ -160,7 +160,7 @@ export function AnalysisPage() {
 
   return (
     <div className="min-h-screen text-zinc-100">
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 pt-24 pb-12 space-y-6">
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 pt-24 pb-16 space-y-6">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 animate-fade-up">
           <div className="space-y-2 flex-1 min-w-0">
@@ -173,7 +173,7 @@ export function AnalysisPage() {
             </Link>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-xl sm:text-2xl font-semibold tracking-tight font-mono text-white truncate">
+              <h1 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] font-mono text-white truncate">
                 <span className="text-zinc-400">{analysis.owner}/</span>
                 {analysis.repositoryName}
               </h1>
@@ -193,14 +193,14 @@ export function AnalysisPage() {
               href={analysis.repositoryUrl}
               target="_blank"
               rel="noreferrer"
-              className="liquid-glass-btn-subtle inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-zinc-200 hover:text-white"
+              className="liquid-glass-btn-subtle inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-zinc-200 hover:text-white"
             >
               <span>GitHub</span>
               <ExternalLink className="h-3 w-3" />
             </a>
             <Link
               to={`/analysis/${analysis._id}/chat`}
-              className="liquid-glass-btn-subtle inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-zinc-200 hover:text-white"
+              className="liquid-glass-btn-subtle inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-zinc-200 hover:text-white"
             >
               <Maximize2 className="h-3 w-3" />
               <span>Full Chat</span>
@@ -209,7 +209,7 @@ export function AnalysisPage() {
               type="button"
               onClick={handleReanalyze}
               disabled={refreshing}
-              className="liquid-glass-btn-subtle inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-zinc-200 hover:text-white disabled:opacity-50 cursor-pointer"
+              className="liquid-glass-btn-subtle inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-zinc-200 hover:text-white disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw className={`h-3 w-3 ${refreshing ? 'animate-spin' : ''}`} />
               <span>{refreshing ? 'Refreshing' : 'Re-analyse'}</span>
@@ -218,7 +218,7 @@ export function AnalysisPage() {
               type="button"
               onClick={handleDelete}
               disabled={deleting}
-              className="liquid-glass-btn-subtle inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium text-zinc-400 hover:border-red-500/35 hover:text-red-400 disabled:opacity-50 cursor-pointer"
+              className="liquid-glass-btn-subtle inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-zinc-400 hover:border-red-500/35 hover:text-red-400 disabled:opacity-50 cursor-pointer"
             >
               <Trash2 className="h-3 w-3" />
               <span>Delete</span>
@@ -228,7 +228,7 @@ export function AnalysisPage() {
               <button
                 type="button"
                 onClick={() => setHistoryOpen(true)}
-                className="liquid-glass-btn inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-medium text-white cursor-pointer"
+                className="liquid-glass-btn inline-flex h-8 items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium text-white cursor-pointer"
               >
                 <History className="h-3.5 w-3.5" />
                 <span>{justSaved ? 'Saved · History' : 'History'}</span>
@@ -237,7 +237,7 @@ export function AnalysisPage() {
               <button
                 type="button"
                 onClick={() => setAuthOpen(true)}
-                className="liquid-glass-btn inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-medium text-white cursor-pointer"
+                className="liquid-glass-btn inline-flex h-8 items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium text-white cursor-pointer"
               >
                 <UserPlus className="h-3.5 w-3.5" />
                 <span>Sign up</span>
@@ -257,27 +257,27 @@ export function AnalysisPage() {
           style={{ animationDelay: '70ms' }}
           className="liquid-glass animate-fade-up grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08] rounded-2xl overflow-hidden"
         >
-          <div className="px-4 py-3">
+          <div className="px-4 py-4">
             <div className="text-[11px] text-zinc-400">Language</div>
             <div className="mt-1 text-sm font-medium text-white truncate">
               {analysis.primaryLanguage || 'Unknown'}
             </div>
           </div>
-          <div className="px-4 py-3">
+          <div className="px-4 py-4">
             <div className="text-[11px] text-zinc-400">Files / Dirs</div>
             <div className="mt-1 text-sm font-medium text-white font-mono tabular-nums">
               {analysis.fileCount} / {analysis.directoryCount}
             </div>
           </div>
-          <div className="px-4 py-3">
+          <div className="px-4 py-4">
             <div className="text-[11px] text-zinc-400">Dependencies</div>
             <div className="mt-1 text-sm font-medium text-white font-mono tabular-nums">
               {analysis.dependencies?.length ?? 0}
             </div>
           </div>
-          <div className="px-4 py-3">
+          <div className="px-4 py-4">
             <div className="text-[11px] text-zinc-400">Stars / Forks</div>
-            <div className="mt-1 flex items-center gap-2.5 text-sm font-medium text-white font-mono tabular-nums">
+            <div className="mt-1 flex items-center gap-3 text-sm font-medium text-white font-mono tabular-nums">
               <span className="inline-flex items-center gap-1">
                 <Star className="h-3 w-3 text-zinc-400" />
                 {analysis.stars}
@@ -288,13 +288,13 @@ export function AnalysisPage() {
               </span>
             </div>
           </div>
-          <div className="px-4 py-3">
+          <div className="px-4 py-4">
             <div className="text-[11px] text-zinc-400">License</div>
             <div className="mt-1 text-sm font-medium text-white font-mono truncate">
               {analysis.license || 'None'}
             </div>
           </div>
-          <div className="px-4 py-3">
+          <div className="px-4 py-4">
             <div className="text-[11px] text-zinc-400">Health</div>
             <div className="mt-1 text-sm font-medium text-white font-mono tabular-nums">
               {healthScore} <span className="text-zinc-400 text-xs">/ 100</span>
@@ -303,7 +303,7 @@ export function AnalysisPage() {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto border-b border-white/[0.1] pb-2">
+        <div className="flex items-center gap-2 overflow-x-auto border-b border-white/[0.1] pb-3">
           {TABS.map(({ id: tabId, label, icon: Icon }) => {
             const active = activeTab === tabId;
             return (
@@ -336,13 +336,13 @@ export function AnalysisPage() {
 
         {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <div key="overview" className="animate-panel-enter space-y-5">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div key="overview" className="animate-panel-enter space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               {/* Left column: Architecture & Key Modules */}
-              <div className="lg:col-span-8 liquid-glass rounded-2xl p-5 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-sm font-medium text-white">Architecture</h2>
-                  <div className="flex items-center gap-2.5">
+              <div className="lg:col-span-8 liquid-glass rounded-2xl p-6 space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-sm font-medium text-white tracking-[-0.01em]">Architecture</h2>
+                  <div className="flex items-center gap-3">
                     {analysis.architecture?.pattern && (
                       <span className="rounded-full border border-white/[0.14] bg-white/[0.05] px-2.5 py-0.5 text-[11px] font-mono text-zinc-200">
                         {analysis.architecture.pattern}
@@ -366,7 +366,7 @@ export function AnalysisPage() {
                 {analysis.architecture?.entryPoints?.length > 0 && (
                   <div className="space-y-2">
                     <div className="text-xs text-zinc-400">Entry Points</div>
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-wrap gap-2">
                       {analysis.architecture.entryPoints.map((ep) => (
                         <span
                           key={ep}
@@ -380,16 +380,16 @@ export function AnalysisPage() {
                 )}
 
                 {analysis.architecture?.keyModules?.length > 0 && (
-                  <div className="space-y-2.5 pt-2 border-t border-white/[0.08]">
+                  <div className="space-y-3 pt-4 border-t border-white/[0.08]">
                     <div className="text-xs text-zinc-400">Key Modules</div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {analysis.architecture.keyModules.map((mod) => (
                         <div
                           key={mod.path}
-                          className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3 hover:border-white/[0.18] hover:bg-white/[0.05] transition-all duration-150"
+                          className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-4 hover:border-white/[0.18] hover:bg-white/[0.05] transition-all duration-150"
                         >
                           <div className="text-xs font-mono text-zinc-100 truncate">{mod.path}</div>
-                          <div className="mt-1 text-xs text-zinc-400 leading-relaxed">{mod.responsibility}</div>
+                          <div className="mt-1.5 text-xs text-zinc-400 leading-relaxed">{mod.responsibility}</div>
                         </div>
                       ))}
                     </div>
@@ -398,9 +398,9 @@ export function AnalysisPage() {
               </div>
 
               {/* Right column: Languages + Health Snapshot */}
-              <div className="lg:col-span-4 space-y-5">
-                <div className="liquid-glass rounded-2xl p-5 space-y-4">
-                  <h2 className="text-sm font-medium text-white">Languages</h2>
+              <div className="lg:col-span-4 space-y-6">
+                <div className="liquid-glass rounded-2xl p-6 space-y-4">
+                  <h2 className="text-sm font-medium text-white tracking-[-0.01em]">Languages</h2>
 
                   {languages.length === 0 ? (
                     <p className="text-xs text-zinc-400 py-6 text-center">No language data reported.</p>
@@ -465,9 +465,9 @@ export function AnalysisPage() {
                 </div>
 
                 {/* Health Snapshot */}
-                <div className="liquid-glass rounded-2xl p-5 space-y-4">
+                <div className="liquid-glass rounded-2xl p-6 space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-medium text-white">Code Health</h2>
+                    <h2 className="text-sm font-medium text-white tracking-[-0.01em]">Code Health</h2>
                     <button
                       type="button"
                       onClick={() => setActiveTab('quality')}
@@ -491,11 +491,11 @@ export function AnalysisPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-1.5 text-xs font-mono">
+                  <div className="grid grid-cols-2 gap-2 text-xs font-mono">
                     {signalItems.map(([label, present]) => (
                       <div
                         key={label}
-                        className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 ${
+                        className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${
                           present
                             ? 'border-white/[0.16] bg-white/[0.07] text-zinc-100'
                             : 'border-white/[0.06] bg-white/[0.02] text-zinc-500'
@@ -516,10 +516,10 @@ export function AnalysisPage() {
 
             {/* Dependencies Table */}
             <div className="liquid-glass rounded-2xl overflow-hidden">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-3.5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] px-6 py-4">
                 <div className="flex items-center gap-2">
                   <Package className="h-4 w-4 text-zinc-400" />
-                  <h2 className="text-sm font-medium text-white">Dependencies</h2>
+                  <h2 className="text-sm font-medium text-white tracking-[-0.01em]">Dependencies</h2>
                   <span className="text-xs font-mono text-zinc-400 tabular-nums">
                     {analysis.dependencies?.length ?? 0}
                   </span>
@@ -530,7 +530,7 @@ export function AnalysisPage() {
                     value={depFilter}
                     onChange={(e) => setDepFilter(e.target.value)}
                     placeholder="Filter dependencies..."
-                    className="w-full sm:w-64 rounded-xl border border-white/[0.12] bg-white/[0.04] px-3 py-1.5 text-xs text-zinc-200 placeholder-zinc-500 focus:border-white/30 focus:outline-none"
+                    className="w-full sm:w-64 rounded-lg border border-white/[0.12] bg-white/[0.04] px-3 py-1.5 text-xs text-zinc-200 placeholder-zinc-500 focus:border-white/30 focus:outline-none"
                   />
                 )}
               </div>
@@ -546,23 +546,23 @@ export function AnalysisPage() {
                   <table className="w-full text-left text-xs">
                     <thead className="sticky top-0 bg-[#101016]/90 backdrop-blur-md border-b border-white/[0.08] text-zinc-400 font-mono">
                       <tr>
-                        <th className="px-5 py-2.5 font-medium">Package</th>
-                        <th className="px-5 py-2.5 font-medium">Version</th>
-                        <th className="px-5 py-2.5 font-medium">Kind</th>
-                        <th className="px-5 py-2.5 font-medium">Manifest</th>
+                        <th className="px-6 py-3 font-medium">Package</th>
+                        <th className="px-6 py-3 font-medium">Version</th>
+                        <th className="px-6 py-3 font-medium">Kind</th>
+                        <th className="px-6 py-3 font-medium">Manifest</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-white/[0.06] font-mono">
                       {filteredDeps.map((dep, idx) => (
                         <tr key={`${dep.name}-${dep.source}-${idx}`} className="hover:bg-white/[0.04] transition-colors">
-                          <td className="px-5 py-2 text-zinc-100">{dep.name}</td>
-                          <td className="px-5 py-2 text-zinc-300">{dep.version || '-'}</td>
-                          <td className="px-5 py-2">
-                            <span className="rounded-md border border-white/[0.1] bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-zinc-300">
+                          <td className="px-6 py-2.5 text-zinc-100">{dep.name}</td>
+                          <td className="px-6 py-2.5 text-zinc-300">{dep.version || '-'}</td>
+                          <td className="px-6 py-2.5">
+                            <span className="rounded border border-white/[0.1] bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-zinc-300">
                               {dep.kind}
                             </span>
                           </td>
-                          <td className="px-5 py-2 text-zinc-400">{dep.source}</td>
+                          <td className="px-6 py-2.5 text-zinc-400">{dep.source}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -598,9 +598,9 @@ export function AnalysisPage() {
 
         {/* Quality Tab */}
         {activeTab === 'quality' && (
-          <div key="quality" className="animate-panel-enter space-y-5">
-            <div className="liquid-glass rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-              <div className="space-y-1.5 max-w-2xl">
+          <div key="quality" className="animate-panel-enter space-y-6">
+            <div className="liquid-glass rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+              <div className="space-y-2 max-w-2xl">
                 <div className="flex items-baseline gap-2">
                   <span className="text-3xl font-semibold text-white font-mono tabular-nums">{healthScore}</span>
                   <span className="text-sm text-zinc-400 font-mono">/ 100</span>
@@ -612,7 +612,7 @@ export function AnalysisPage() {
                 {signalItems.map(([label, present]) => (
                   <div
                     key={label}
-                    className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 ${
+                    className={`flex items-center gap-2 rounded-lg border px-3 py-2 ${
                       present
                         ? 'border-white/[0.16] bg-white/[0.07] text-white'
                         : 'border-white/[0.08] bg-white/[0.02] text-zinc-500'
@@ -629,43 +629,43 @@ export function AnalysisPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div className="liquid-glass rounded-2xl p-5 space-y-3">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="liquid-glass rounded-2xl p-6 space-y-4">
                 <div className="flex items-center gap-2 text-sm font-medium text-white">
                   <ShieldCheck className="h-4 w-4 text-zinc-300" />
                   <span>Strengths</span>
                 </div>
-                <ul className="space-y-2 text-xs leading-relaxed text-zinc-300">
+                <ul className="space-y-3 text-xs leading-relaxed text-zinc-300">
                   {(analysis.codeHealth?.strengths || []).map((item, i) => (
-                    <li key={i} className="rounded-xl bg-white/[0.03] border border-white/[0.08] p-3">
+                    <li key={i} className="rounded-xl bg-white/[0.03] border border-white/[0.08] p-4">
                       {item}
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="liquid-glass rounded-2xl p-5 space-y-3">
+              <div className="liquid-glass rounded-2xl p-6 space-y-4">
                 <div className="flex items-center gap-2 text-sm font-medium text-white">
                   <AlertTriangle className="h-4 w-4 text-zinc-300" />
                   <span>Observations</span>
                 </div>
-                <ul className="space-y-2 text-xs leading-relaxed text-zinc-300">
+                <ul className="space-y-3 text-xs leading-relaxed text-zinc-300">
                   {(analysis.codeHealth?.observations || []).map((item, i) => (
-                    <li key={i} className="rounded-xl bg-white/[0.03] border border-white/[0.08] p-3">
+                    <li key={i} className="rounded-xl bg-white/[0.03] border border-white/[0.08] p-4">
                       {item}
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="liquid-glass rounded-2xl p-5 space-y-3">
+              <div className="liquid-glass rounded-2xl p-6 space-y-4">
                 <div className="flex items-center gap-2 text-sm font-medium text-white">
                   <Lightbulb className="h-4 w-4 text-zinc-300" />
                   <span>Improvements</span>
                 </div>
-                <ul className="space-y-2 text-xs leading-relaxed text-zinc-300">
+                <ul className="space-y-3 text-xs leading-relaxed text-zinc-300">
                   {(analysis.codeHealth?.improvements || []).map((item, i) => (
-                    <li key={i} className="rounded-xl bg-white/[0.03] border border-white/[0.08] p-3">
+                    <li key={i} className="rounded-xl bg-white/[0.03] border border-white/[0.08] p-4">
                       {item}
                     </li>
                   ))}

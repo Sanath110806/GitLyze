@@ -90,10 +90,10 @@ export function ChatPanel({ analysisId, repoLabel, fullHeight = false }) {
         fullHeight ? 'h-[calc(100vh-11.5rem)] min-h-[520px]' : 'h-[580px]'
       }`}
     >
-      <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-3">
+      <div className="flex items-center justify-between border-b border-white/[0.08] px-6 py-4">
         <div className="flex items-center gap-2">
           <Bot className="h-4 w-4 text-zinc-300" />
-          <h3 className="text-sm font-medium text-white">Assistant</h3>
+          <h3 className="text-sm font-medium text-white tracking-[-0.01em]">Assistant</h3>
           <span className="text-xs font-mono text-zinc-400 hidden sm:inline">· {repoLabel}</span>
         </div>
 
@@ -109,25 +109,25 @@ export function ChatPanel({ analysisId, repoLabel, fullHeight = false }) {
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-6 space-y-4">
         {loadingHistory ? (
           <div className="flex items-center justify-center h-full text-xs text-zinc-400 font-mono gap-2">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
             Loading conversation...
           </div>
         ) : messages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-center max-w-lg mx-auto space-y-5">
+          <div className="flex flex-col items-center justify-center h-full text-center max-w-lg mx-auto space-y-6">
             <div className="rounded-full border border-white/[0.14] bg-white/[0.06] p-3 text-zinc-200">
               <Bot className="h-5 w-5" />
             </div>
             <h4 className="text-sm font-medium text-zinc-200">Ask about {repoLabel}</h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
               {SUGGESTED_QUESTIONS.map((q) => (
                 <button
                   key={q}
                   type="button"
                   onClick={() => sendMessage(q)}
-                  className="liquid-glass-btn-subtle rounded-xl p-3 text-left text-xs text-zinc-300 hover:text-white cursor-pointer"
+                  className="liquid-glass-btn-subtle rounded-xl p-4 text-left text-xs text-zinc-300 hover:text-white cursor-pointer"
                 >
                   {q}
                 </button>
@@ -209,7 +209,7 @@ export function ChatPanel({ analysisId, repoLabel, fullHeight = false }) {
           e.preventDefault();
           sendMessage();
         }}
-        className="border-t border-white/[0.08] bg-white/[0.02] p-3 flex items-center gap-2"
+        className="border-t border-white/[0.08] bg-white/[0.02] p-2 flex items-center gap-2"
       >
         <input
           type="text"
@@ -217,12 +217,12 @@ export function ChatPanel({ analysisId, repoLabel, fullHeight = false }) {
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask about entry points, auth, dependencies, or files..."
           disabled={sending}
-          className="flex-1 rounded-xl border border-white/[0.12] bg-white/[0.04] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-white/30 focus:outline-none disabled:opacity-60"
+          className="flex-1 rounded-lg border border-white/[0.12] bg-white/[0.04] px-4 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-white/30 focus:outline-none disabled:opacity-60"
         />
         <button
           type="submit"
           disabled={sending || !input.trim()}
-          className="liquid-glass-btn inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          className="liquid-glass-btn inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
         >
           <Send className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Send</span>
