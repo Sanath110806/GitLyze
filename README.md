@@ -29,41 +29,4 @@ GitLyze/
 └── package.json            # Root convenience scripts
 ```
 
-## Setup & Running Locally
-
-### 1. Prerequisites
-- Node.js 20+ (tested on Node 24)
-- MongoDB running locally (`mongodb://127.0.0.1:27017/gitlyze`) or a MongoDB Atlas connection string
-
-### 2. Install Dependencies
-```bash
-npm run install:all
-```
-
-### 3. Configure Environment Variables
-Copy `server/.env.example` to `server/.env`:
-```bash
-cp server/.env.example server/.env
-```
-Edit `server/.env`:
-- `MONGODB_URI`: your MongoDB connection string
-- `JWT_SECRET`: strong random string for signing JWTs
-- `GITHUB_TOKEN` *(optional)*: raises GitHub REST API rate limit from 60 to 5,000 requests/hour
-- `GEMINI_API_KEY` *(optional)*: enables Gemini-powered architecture insights and conversational codebase chat (or set `LLM_PROVIDER=openai-compatible` with `OPENAI_API_KEY`)
-
-> Note: If no LLM key is provided, GitLyze falls back gracefully to deterministic structural analysis and grounded file-index responses.
-
-### 4. Run Development Servers
-In two terminals:
-```bash
-npm run dev:server
-npm run dev:client
-```
-- Frontend: `http://localhost:5173`
-- Backend API: `http://localhost:5000/api`
-
-### 5. Run Tests & Production Build
-```bash
-npm test
-npm run build
-```
+Hope everyone likes it.
